@@ -24,7 +24,7 @@ if ! docker compose version >/dev/null 2>&1; then
     exit 1
 fi
 
-printf '%s\n' "Starting PostgreSQL and backend..."
+printf '%s\n' "Starting PostgreSQL, backend, and frontend..."
 if ! docker compose up -d --build; then
     printf '\n%s\n' "Failed to start NexusECM containers."
     printf '%s' "Press Enter to close..."
@@ -43,9 +43,11 @@ fi
 printf '\n%s\n' "NexusECM backend is running:"
 printf '%s\n' "  http://localhost:8000/health"
 printf '%s\n' "  http://localhost:8000/docs"
+printf '%s\n' "NexusECM frontend is running:"
+printf '%s\n' "  http://localhost:3000"
 printf '\n'
 
-open "http://localhost:8000/docs" >/dev/null 2>&1 || true
+open "http://localhost:3000" >/dev/null 2>&1 || true
 
 printf '%s' "Press Enter to close this launcher window. Containers will keep running."
 read _answer

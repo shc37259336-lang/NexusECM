@@ -25,7 +25,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo Starting PostgreSQL and backend...
+echo Starting PostgreSQL, backend, and frontend...
 docker compose up -d --build
 if errorlevel 1 (
     echo.
@@ -48,9 +48,11 @@ echo.
 echo NexusECM backend is running:
 echo   http://localhost:8000/health
 echo   http://localhost:8000/docs
+echo NexusECM frontend is running:
+echo   http://localhost:3000
 echo.
 
-start "" "http://localhost:8000/docs"
+start "" "http://localhost:3000"
 
 echo Press any key to close this launcher window. Containers will keep running.
 pause >nul

@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  background: #eef1f5;
+  color: #172033;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #eef1f5;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+@layer components {
+  .status-pill {
+    @apply inline-flex h-6 items-center rounded px-2 text-xs font-semibold uppercase;
+  }
+
+  .icon-button {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded border border-line bg-white text-steel hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .text-button {
+    @apply inline-flex h-8 items-center gap-2 rounded border border-line bg-white px-3 text-sm font-medium text-ink hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .primary-button {
+    @apply inline-flex h-8 items-center gap-2 rounded bg-ink px-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .field {
+    @apply h-9 w-full rounded border border-line bg-white px-3 text-sm text-ink outline-none focus:border-slate-500;
+  }
+}

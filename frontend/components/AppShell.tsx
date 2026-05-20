@@ -1,0 +1,22 @@
+import Link from "next/link";
+import { Database, FolderKanban } from "lucide-react";
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen bg-[#eef1f5] text-ink">
+      <header className="border-b border-line bg-white">
+        <div className="flex h-12 items-center justify-between px-4">
+          <Link href="/" className="flex items-center gap-2 font-semibold">
+            <Database className="h-5 w-5 text-steel" />
+            <span>NexusECM</span>
+          </Link>
+          <div className="flex items-center gap-2 text-xs text-slate-500">
+            <FolderKanban className="h-4 w-4" />
+            <span>Engineering Configuration Management</span>
+          </div>
+        </div>
+      </header>
+      {children}
+    </div>
+  );
+}

@@ -10,7 +10,7 @@ Windows:
 
 1. Start Docker Desktop.
 2. Double-click `Start-NexusECM-Windows.bat`.
-3. The launcher starts PostgreSQL and the backend, applies Alembic migrations, and opens `http://localhost:8000/docs`.
+3. The launcher starts PostgreSQL, the backend, and the frontend, applies Alembic migrations, and opens `http://localhost:3000`.
 
 macOS:
 
@@ -27,11 +27,33 @@ docker compose up -d --build
 docker compose exec -T backend alembic upgrade head
 ```
 
+Frontend:
+
+```text
+http://localhost:3000
+```
+
 Backend health check:
 
 ```text
 http://localhost:8000/health
 ```
+
+## Phase 1C frontend workflow
+
+Open the frontend:
+
+```text
+http://localhost:3000
+```
+
+Basic daily test flow:
+
+1. Create or select a project on the project list page.
+2. Open the project and enter the drawing repository.
+3. Upload the first DWG/PDF revision from the upload page.
+4. Review drawings in the repository table.
+5. Open a drawing detail page to edit metadata, add revisions, inspect revision history, void revisions, and download stored files.
 
 ## Phase 1B API workflow
 

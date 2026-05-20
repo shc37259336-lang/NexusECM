@@ -1,0 +1,107 @@
+"use client";
+
+import Link from "next/link";
+import { FileUp, Table2 } from "lucide-react";
+import { use, useEffect, useState } from "react";
+
+import { AppShell } from "@/components/AppShell";
+import { Toolbar } from "@/components/Toolbar";
+import { getProject, listDrawings } from "@/services/api";
+import type { Drawing, Project } from "@/types/domain";
+
+export default function ProjectDetailPage({ params }: { params: Promise<{ projectId: string }> }) {
+  const { projectId: projectIdParam } = use(params);
+  const projectId = Number(projectIdParam);
+  const [project, setProject] = useState<Project | null>(null);
+  const [drawings, setDrawings] = useState<Drawing[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const [projectData, drawingData] = await Promise.all([getProject(projectId), listDrawings(projectId)]);
+        setProject(projectData);
+        setDrawings(drawingData);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to load project.");
+      }
+    }
+    void load();
+  }, [projectId]);
+
+  return (
+    <AppShell>
+      <Toolbar
+        crumbs={[{ label: "Projects", href: "/" }, { label: project?.code ?? `Project ${projectId}` }]}
+        actions={
+          <>
+            <Link className="text-button" href={`/projects/${projectId}/drawings`}>
+              <Table2 className="h-4 w-4" />
+              Repository
+            </Link>
+            <Link className="primary-button" href={`/projects/${projectId}/upload`}>
+              <FileUp className="h-4 w-4" />
+              Upload
+            </Link>
+          </>
+        }
+      />
+      <main className="grid h-[calc(100vh-93px)] grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_360px]">
+        <aside className="border-r border-line bg-panel p-4">
+          <div className="text-xs uppercase text-slate-500">Project</div>
+          <h1 className="mt-1 text-lg font-semibold">{project?.name ?? "Loading"}</h1>
+          <dl className="mt-4 space-y-2 text-sm">
+            <div>
+              <dt className="text-xs text-slate-500">Code</dt>
+              <dd className="font-mono">{project?.code ?? "-"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-slate-500">Description</dt>
+              <dd>{project?.description ?? "-"}</dd>
+            </div>
+          </dl>
+        </aside>
+        <section className="overflow-auto bg-white">
+          {error ? <div className="border-b border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">{error}</div> : null}
+          <div className="border-b border-line px-4 py-3">
+            <h2 className="text-sm font-semibold">Drawing Register Snapshot</h2>
+            <p className="mt-1 text-xs text-slate-500">{drawings.length} drawings in this project</p>
+          </div>
+          <table className="w-full table-fixed text-left text-sm">
+            <thead className="bg-slate-100 text-xs uppercase text-slate-600">
+              <tr>
+                <th className="w-36 px-3 py-2">Drawing No</th>
+                <th className="px-3 py-2">Title</th>
+                <th className="w-28 px-3 py-2">Discipline</th>
+                <th className="w-28 px-3 py-2">Area</th>
+              </tr>
+            </thead>
+            <tbody>
+              {drawings.slice(0, 20).map((drawing) => (
+                <tr key={drawing.id} className="border-b border-line hover:bg-slate-50">
+                  <td className="px-3 py-2 font-mono font-semibold">
+                    <Link href={`/drawings/${drawing.id}`}>{drawing.drawing_no}</Link>
+                  </td>
+                  <td className="truncate px-3 py-2">{drawing.title}</td>
+                  <td className="px-3 py-2">{drawing.discipline ?? "-"}</td>
+                  <td className="px-3 py-2">{drawing.area ?? "-"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+        <aside className="border-l border-line bg-white p-4">
+          <h2 className="text-sm font-semibold">Next Actions</h2>
+          <div className="mt-3 space-y-2">
+            <Link className="primary-button w-full justify-center" href={`/projects/${projectId}/drawings`}>
+              Open Repository
+            </Link>
+            <Link className="text-button w-full justify-center" href={`/projects/${projectId}/upload`}>
+              Upload Drawing
+            </Link>
+          </div>
+        </aside>
+      </main>
+    </AppShell>
+  );
+}

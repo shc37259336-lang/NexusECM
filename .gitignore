@@ -4,5 +4,9 @@ __pycache__/
 *.pyc
 .env
 .DS_Store
+node_modules/
+.next/
+*.tsbuildinfo
+out/
 backend/uploads/*
 !backend/uploads/.gitkeep
