@@ -50,7 +50,7 @@ echo   http://localhost:8000/health
 echo   http://localhost:8000/docs
 echo.
 
-start "" "http://localhost:8000/health"
+start "" "http://localhost:8000/docs"
 
 echo Press any key to close this launcher window. Containers will keep running.
 pause >nul

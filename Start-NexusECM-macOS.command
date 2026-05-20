@@ -45,7 +45,7 @@ printf '%s\n' "  http://localhost:8000/health"
 printf '%s\n' "  http://localhost:8000/docs"
 printf '\n'
 
-open "http://localhost:8000/health" >/dev/null 2>&1 || true
+open "http://localhost:8000/docs" >/dev/null 2>&1 || true
 
 printf '%s' "Press Enter to close this launcher window. Containers will keep running."
 read _answer

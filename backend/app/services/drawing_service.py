@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models.drawing import Drawing
 from app.models.drawing_revision import DrawingRevision, LifecycleStatus
+from app.schemas.drawing import DrawingUpdate
 from app.services.file_storage import calculate_sha256, store_revision_file
 
 
@@ -18,6 +19,14 @@ class DuplicateRevisionFileError(DrawingDomainError):
 
 
 class RevisionStateError(DrawingDomainError):
+    pass
+
+
+class DrawingNotFoundError(DrawingDomainError):
+    pass
+
+
+class DrawingDeleteNotAllowedError(DrawingDomainError):
     pass
 
 
@@ -164,3 +173,66 @@ def void_revision(
     db.commit()
     db.refresh(revision)
     return revision
+
+
+def list_drawings_by_project(db: Session, project_id: int) -> list[Drawing]:
+    return list(
+        db.execute(
+            select(Drawing)
+            .where(Drawing.project_id == project_id)
+            .order_by(Drawing.drawing_no)
+        ).scalars()
+    )
+
+
+def get_drawing(db: Session, drawing_id: int) -> Drawing:
+    drawing = db.get(Drawing, drawing_id)
+    if drawing is None:
+        raise DrawingNotFoundError(f"Drawing {drawing_id} does not exist.")
+    return drawing
+
+
+def update_drawing_metadata(
+    db: Session, *, drawing_id: int, payload: DrawingUpdate
+) -> Drawing:
+    drawing = get_drawing(db, drawing_id)
+    for field, value in payload.model_dump(exclude_unset=True).items():
+        setattr(drawing, field, value)
+    db.commit()
+    db.refresh(drawing)
+    return drawing
+
+
+def delete_drawing_if_safe(db: Session, *, drawing_id: int) -> None:
+    drawing = get_drawing(db, drawing_id)
+    if drawing.revisions:
+        raise DrawingDeleteNotAllowedError(
+            f"Drawing {drawing.drawing_no} has revisions and cannot be deleted safely."
+        )
+    db.delete(drawing)
+    db.commit()
+
+
+def get_revision(db: Session, revision_id: int) -> DrawingRevision:
+    revision = db.get(DrawingRevision, revision_id)
+    if revision is None:
+        raise RevisionStateError(f"Revision {revision_id} does not exist.")
+    return revision
+
+
+def list_revisions_by_drawing(db: Session, *, drawing_id: int) -> list[DrawingRevision]:
+    get_drawing(db, drawing_id)
+    return list(
+        db.execute(
+            select(DrawingRevision)
+            .where(DrawingRevision.drawing_id == drawing_id)
+            .order_by(DrawingRevision.id)
+        ).scalars()
+    )
+
+
+def get_current_revision(db: Session, *, drawing_id: int) -> DrawingRevision:
+    drawing = get_drawing(db, drawing_id)
+    if drawing.current_revision_id is None:
+        raise RevisionStateError(f"Drawing {drawing.drawing_no} has no current revision.")
+    return get_revision(db, drawing.current_revision_id)
