@@ -70,6 +70,18 @@ Basic package flow:
 
 Package views show the drawing's current revision only. Drawings without a current revision are kept in the package view but marked with a warning.
 
+## Register import domain upgrade
+
+The Excel drawing register is treated as the authoritative metadata source. DWG/PDF files remain physical attachments and are not used to infer issue purpose, package ownership, issue date, or current revision.
+
+Implemented backend domain foundation:
+
+1. `DrawingRegisterImport` tracks imported Excel register batches.
+2. `DrawingPackageSnapshot` preserves package ownership per import batch.
+3. `drawing_revisions` now carries DrawingIssue-compatible fields: `issue_revision`, `issue_date`, `issue_purpose`, `issue_order`, and `title_block_summary`.
+4. `register_import_service` parses wide-format Excel registers and dynamic issue triplets.
+5. Register import processing creates/updates drawings, creates issue records without duplicating issues, updates current formal issue from `latest_revision`, updates current package tags, and preserves historical package snapshots.
+
 ## Phase 1B API workflow
 
 Open the API console:

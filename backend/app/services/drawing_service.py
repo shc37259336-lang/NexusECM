@@ -129,6 +129,9 @@ def add_revision_to_existing_drawing(
     revision = DrawingRevision(
         drawing_id=drawing.id,
         revision_no=normalize_code(revision_no),
+        issue_revision=normalize_code(revision_no),
+        issue_purpose=lifecycle_status.value,
+        issue_order=None,
         lifecycle_status=lifecycle_status,
         file_name=file_name,
         file_path=file_path,

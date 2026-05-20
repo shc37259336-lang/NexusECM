@@ -33,6 +33,9 @@ class Drawing(TimestampMixin, Base):
     package_links: Mapped[list["DrawingPackage"]] = relationship(
         "DrawingPackage", back_populates="drawing", cascade="all, delete-orphan"
     )
+    package_snapshots: Mapped[list["DrawingPackageSnapshot"]] = relationship(
+        "DrawingPackageSnapshot", back_populates="drawing", cascade="all, delete-orphan"
+    )
     current_revision: Mapped["DrawingRevision | None"] = relationship(
         "DrawingRevision", foreign_keys=[current_revision_id], post_update=True
     )

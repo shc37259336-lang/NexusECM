@@ -19,3 +19,6 @@ class Project(TimestampMixin, Base):
     packages: Mapped[list["Package"]] = relationship(
         "Package", back_populates="project", cascade="all, delete-orphan"
     )
+    register_imports: Mapped[list["DrawingRegisterImport"]] = relationship(
+        "DrawingRegisterImport", back_populates="project", cascade="all, delete-orphan"
+    )
