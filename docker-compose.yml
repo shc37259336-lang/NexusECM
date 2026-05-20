@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: nexusecm-postgres
+    environment:
+      POSTGRES_DB: nexusecm
+      POSTGRES_USER: nexusecm
+      POSTGRES_PASSWORD: nexusecm
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexusecm -d nexusecm"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: nexusecm-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://nexusecm:nexusecm@postgres:5432/nexusecm
+      UPLOAD_ROOT: /app/uploads
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
