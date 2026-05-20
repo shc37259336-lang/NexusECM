@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import drawings, projects, revisions
+from app.api import drawings, packages, projects, revisions, search
 
 app = FastAPI(title="Nexus Engineering Configuration Management Platform")
 app.add_middleware(
@@ -17,6 +17,8 @@ app.add_middleware(
 app.include_router(projects.router)
 app.include_router(drawings.router)
 app.include_router(revisions.router)
+app.include_router(packages.router)
+app.include_router(search.router)
 
 
 @app.get("/health")

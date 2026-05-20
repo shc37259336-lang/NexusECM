@@ -1,33 +1,57 @@
 "use client";
 
 import Link from "next/link";
-import { FileUp, Table2 } from "lucide-react";
-import { use, useEffect, useState } from "react";
+import { FileUp, PackagePlus, Table2 } from "lucide-react";
+import { FormEvent, use, useEffect, useState } from "react";
 
 import { AppShell } from "@/components/AppShell";
 import { Toolbar } from "@/components/Toolbar";
-import { getProject, listDrawings } from "@/services/api";
-import type { Drawing, Project } from "@/types/domain";
+import { createPackage, getProject, listDrawings, listPackages } from "@/services/api";
+import type { Drawing, Package, Project } from "@/types/domain";
 
 export default function ProjectDetailPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId: projectIdParam } = use(params);
   const projectId = Number(projectIdParam);
   const [project, setProject] = useState<Project | null>(null);
   const [drawings, setDrawings] = useState<Drawing[]>([]);
+  const [packages, setPackages] = useState<Package[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const [projectData, drawingData] = await Promise.all([getProject(projectId), listDrawings(projectId)]);
-        setProject(projectData);
-        setDrawings(drawingData);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load project.");
-      }
+  async function load() {
+    try {
+      const [projectData, drawingData, packageData] = await Promise.all([
+        getProject(projectId),
+        listDrawings(projectId),
+        listPackages(projectId),
+      ]);
+      setProject(projectData);
+      setDrawings(drawingData);
+      setPackages(packageData);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load project.");
     }
+  }
+
+  useEffect(() => {
     void load();
   }, [projectId]);
+
+  async function handleCreatePackage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    try {
+      await createPackage(projectId, {
+        code: String(formData.get("code") ?? ""),
+        name: String(formData.get("name") ?? ""),
+        description: String(formData.get("description") ?? ""),
+      });
+      form.reset();
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create package.");
+    }
+  }
 
   return (
     <AppShell>
@@ -99,6 +123,27 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ projec
             <Link className="text-button w-full justify-center" href={`/projects/${projectId}/upload`}>
               Upload Drawing
             </Link>
+          </div>
+          <div className="mt-6 border-t border-line pt-4">
+            <h2 className="text-sm font-semibold">Packages</h2>
+            <div className="mt-3 max-h-52 overflow-auto border border-line">
+              {packages.map((pkg) => (
+                <Link key={pkg.id} className="block border-b border-line px-3 py-2 text-sm hover:bg-slate-50" href={`/packages/${pkg.id}`}>
+                  <span className="font-mono font-semibold">{pkg.code}</span>
+                  <span className="ml-2 text-slate-600">{pkg.name}</span>
+                </Link>
+              ))}
+              {packages.length === 0 ? <div className="px-3 py-6 text-sm text-slate-500">No package tags.</div> : null}
+            </div>
+            <form className="mt-3 space-y-2" onSubmit={handleCreatePackage}>
+              <input className="field" name="code" placeholder="Package code" required />
+              <input className="field" name="name" placeholder="Package name" required />
+              <textarea className="min-h-16 w-full rounded border border-line bg-white px-3 py-2 text-sm" name="description" placeholder="Description" />
+              <button className="primary-button w-full justify-center" type="submit">
+                <PackagePlus className="h-4 w-4" />
+                Create Package
+              </button>
+            </form>
           </div>
         </aside>
       </main>

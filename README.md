@@ -55,6 +55,21 @@ Basic daily test flow:
 4. Review drawings in the repository table.
 5. Open a drawing detail page to edit metadata, add revisions, inspect revision history, void revisions, and download stored files.
 
+## Phase 1D package workflow
+
+Packages are tag/view relationships, not folders. Binding a drawing to a package does not copy the DWG/PDF file.
+
+Basic package flow:
+
+1. Open a project detail page.
+2. Create package tags from the right panel.
+3. Open a drawing detail page.
+4. Bind or remove the drawing from available project packages.
+5. Open a package view to see drawings tagged to that package.
+6. Use the global header search to find drawings by `drawing_no`.
+
+Package views show the drawing's current revision only. Drawings without a current revision are kept in the package view but marked with a warning.
+
 ## Phase 1B API workflow
 
 Open the API console:

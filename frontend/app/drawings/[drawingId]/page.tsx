@@ -1,27 +1,53 @@
 "use client";
 
 import Link from "next/link";
-import { FilePlus2, Save } from "lucide-react";
+import { FilePlus2, Link2, Save, Unlink } from "lucide-react";
 import { FormEvent, use, useEffect, useState } from "react";
 
 import { AppShell } from "@/components/AppShell";
 import { RevisionHistoryPanel } from "@/components/RevisionHistoryPanel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Toolbar } from "@/components/Toolbar";
-import { addRevision, getDrawing, updateDrawing } from "@/services/api";
-import type { DrawingDetail } from "@/types/domain";
+import {
+  addRevision,
+  bindDrawingToPackage,
+  getDrawing,
+  listPackageDrawings,
+  listPackages,
+  removeDrawingFromPackage,
+  updateDrawing,
+} from "@/services/api";
+import type { DrawingDetail, Package } from "@/types/domain";
 
 export default function DrawingDetailPage({ params }: { params: Promise<{ drawingId: string }> }) {
   const { drawingId: drawingIdParam } = use(params);
   const drawingId = Number(drawingIdParam);
   const [drawing, setDrawing] = useState<DrawingDetail | null>(null);
+  const [packages, setPackages] = useState<Package[]>([]);
+  const [boundPackageIds, setBoundPackageIds] = useState<Set<number>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   async function load() {
     setError(null);
     try {
-      setDrawing(await getDrawing(drawingId));
+      const drawingData = await getDrawing(drawingId);
+      setDrawing(drawingData);
+      const packageData = await listPackages(drawingData.project_id);
+      setPackages(packageData);
+      const packageDrawings = await Promise.all(
+        packageData.map(async (pkg) => ({
+          packageId: pkg.id,
+          drawings: await listPackageDrawings(pkg.id),
+        })),
+      );
+      setBoundPackageIds(
+        new Set(
+          packageDrawings
+            .filter((entry) => entry.drawings.some((item) => item.id === drawingId))
+            .map((entry) => entry.packageId),
+        ),
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load drawing.");
     }
@@ -59,6 +85,21 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Revision upload failed.");
+    }
+  }
+
+  async function handlePackageToggle(packageId: number, bound: boolean) {
+    try {
+      if (bound) {
+        await removeDrawingFromPackage(packageId, drawingId);
+        setMessage("Package binding removed.");
+      } else {
+        await bindDrawingToPackage(packageId, drawingId);
+        setMessage("Drawing bound to package.");
+      }
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Package update failed.");
     }
   }
 
@@ -148,6 +189,28 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
                     Add Revision
                   </button>
                 </form>
+                <section className="rounded border border-line bg-panel p-4 xl:col-span-2">
+                  <h2 className="text-sm font-semibold">Package Tags</h2>
+                  <p className="mt-1 text-xs text-slate-500">Packages are tag/view relationships. No files are copied.</p>
+                  <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
+                    {packages.map((pkg) => {
+                      const bound = boundPackageIds.has(pkg.id);
+                      return (
+                        <div key={pkg.id} className="flex items-center justify-between gap-3 rounded border border-line bg-white px-3 py-2">
+                          <div className="min-w-0">
+                            <Link className="font-mono text-sm font-semibold hover:underline" href={`/packages/${pkg.id}`}>{pkg.code}</Link>
+                            <div className="truncate text-xs text-slate-500">{pkg.name}</div>
+                          </div>
+                          <button className="text-button" type="button" onClick={() => void handlePackageToggle(pkg.id, bound)}>
+                            {bound ? <Unlink className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
+                            {bound ? "Remove" : "Bind"}
+                          </button>
+                        </div>
+                      );
+                    })}
+                    {packages.length === 0 ? <div className="text-sm text-slate-500">No packages in this project.</div> : null}
+                  </div>
+                </section>
               </div>
               <div className="px-4 pb-4">
                 <table className="w-full table-fixed text-left text-sm">

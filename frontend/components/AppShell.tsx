@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Database, FolderKanban } from "lucide-react";
+import { GlobalSearch } from "@/components/GlobalSearch";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
@@ -10,7 +11,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Database className="h-5 w-5 text-steel" />
             <span>NexusECM</span>
           </Link>
-          <div className="flex items-center gap-2 text-xs text-slate-500">
+          <div className="flex flex-1 justify-center px-4">
+            <GlobalSearch />
+          </div>
+          <div className="hidden items-center gap-2 text-xs text-slate-500 md:flex">
             <FolderKanban className="h-4 w-4" />
             <span>Engineering Configuration Management</span>
           </div>

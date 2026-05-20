@@ -1,4 +1,14 @@
-import type { Drawing, DrawingCreateResponse, DrawingDetail, DrawingRevision, Project } from "@/types/domain";
+import type {
+  Drawing,
+  DrawingCreateResponse,
+  DrawingDetail,
+  DrawingPackage,
+  DrawingRevision,
+  Package,
+  PackageDrawing,
+  Project,
+  SearchDrawing,
+} from "@/types/domain";
 
 const API_ROOT = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api";
 
@@ -42,6 +52,48 @@ export function createProject(payload: { name: string; code: string; description
 
 export function getProject(projectId: number): Promise<Project> {
   return request<Project>(`/projects/${projectId}`, { cache: "no-store" });
+}
+
+export function listPackages(projectId: number): Promise<Package[]> {
+  return request<Package[]>(`/projects/${projectId}/packages`, { cache: "no-store" });
+}
+
+export function createPackage(projectId: number, payload: { name: string; code: string; description?: string }): Promise<Package> {
+  return request<Package>(`/projects/${projectId}/packages`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function getPackage(packageId: number): Promise<Package> {
+  return request<Package>(`/packages/${packageId}`, { cache: "no-store" });
+}
+
+export function updatePackage(packageId: number, payload: Partial<Pick<Package, "name" | "code" | "description">>): Promise<Package> {
+  return request<Package>(`/packages/${packageId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deletePackage(packageId: number): Promise<void> {
+  return request<void>(`/packages/${packageId}`, { method: "DELETE" });
+}
+
+export function bindDrawingToPackage(packageId: number, drawingId: number): Promise<DrawingPackage> {
+  return request<DrawingPackage>(`/packages/${packageId}/drawings/${drawingId}`, { method: "POST" });
+}
+
+export function removeDrawingFromPackage(packageId: number, drawingId: number): Promise<void> {
+  return request<void>(`/packages/${packageId}/drawings/${drawingId}`, { method: "DELETE" });
+}
+
+export function listPackageDrawings(packageId: number): Promise<PackageDrawing[]> {
+  return request<PackageDrawing[]>(`/packages/${packageId}/drawings`, { cache: "no-store" });
+}
+
+export function searchDrawings(drawingNo: string): Promise<SearchDrawing[]> {
+  return request<SearchDrawing[]>(`/search/drawings?drawing_no=${encodeURIComponent(drawingNo)}`, { cache: "no-store" });
 }
 
 export function listDrawings(projectId: number): Promise<Drawing[]> {

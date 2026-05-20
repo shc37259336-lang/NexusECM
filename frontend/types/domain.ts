@@ -50,3 +50,35 @@ export interface DrawingCreateResponse {
   drawing: Drawing;
   revision: DrawingRevision;
 }
+
+export interface Package {
+  id: number;
+  project_id: number;
+  name: string;
+  code: string;
+  description: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DrawingPackage {
+  drawing_id: number;
+  package_id: number;
+}
+
+export interface PackageDrawing {
+  id: number;
+  project_id: number;
+  drawing_no: string;
+  title: string;
+  discipline: string | null;
+  area: string | null;
+  system: string | null;
+  current_revision_id: number | null;
+  current_revision: DrawingRevision | null;
+  current_revision_warning: "NO_CURRENT_REVISION" | null;
+}
+
+export interface SearchDrawing extends PackageDrawing {
+  project: Project;
+}

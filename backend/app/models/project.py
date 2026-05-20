@@ -16,3 +16,6 @@ class Project(TimestampMixin, Base):
     drawings: Mapped[list["Drawing"]] = relationship(
         "Drawing", back_populates="project", cascade="all, delete-orphan"
     )
+    packages: Mapped[list["Package"]] = relationship(
+        "Package", back_populates="project", cascade="all, delete-orphan"
+    )
