@@ -6,7 +6,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 
 import { AppShell } from "@/components/AppShell";
 import { Toolbar } from "@/components/Toolbar";
-import { createProject, listProjects } from "@/services/api";
+import { ApiError, createProject, listProjects } from "@/services/api";
 import type { Project } from "@/types/domain";
 
 export default function ProjectListPage() {
@@ -14,15 +14,17 @@ export default function ProjectListPage() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
 
-  async function loadProjects() {
+  async function loadProjects(preferredProjectId?: number) {
     setLoading(true);
     setError(null);
     try {
       const data = await listProjects();
       setProjects(data);
-      setSelectedId((current) => current ?? data[0]?.id ?? null);
+      setSelectedId((current) => preferredProjectId ?? current ?? data[0]?.id ?? null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load projects.");
     } finally {
@@ -36,14 +38,29 @@ export default function ProjectListPage() {
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    await createProject({
-      name: String(form.get("name") ?? ""),
-      code: String(form.get("code") ?? ""),
-      description: String(form.get("description") ?? ""),
-    });
-    event.currentTarget.reset();
-    await loadProjects();
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    setSubmitting(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const project = await createProject({
+        name: String(form.get("name") ?? ""),
+        code: String(form.get("code") ?? ""),
+        description: String(form.get("description") ?? ""),
+      });
+      formElement.reset();
+      await loadProjects(project.id);
+      setMessage(`Project ${project.code} created.`);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setError("Project code already exists.");
+      } else {
+        setError(err instanceof Error ? err.message : "Failed to create project.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const filtered = useMemo(() => {
@@ -61,7 +78,7 @@ export default function ProjectListPage() {
       <Toolbar
         crumbs={[{ label: "Projects" }]}
         actions={
-          <button className="text-button" onClick={loadProjects} title="Refresh projects">
+          <button className="text-button" onClick={() => void loadProjects()} title="Refresh projects">
             <RefreshCw className="h-4 w-4" />
             Refresh
           </button>
@@ -76,14 +93,15 @@ export default function ProjectListPage() {
             <input className="field" name="code" placeholder="Project code" required />
             <input className="field" name="name" placeholder="Project name" required />
             <textarea className="min-h-20 w-full rounded border border-line bg-white px-3 py-2 text-sm" name="description" placeholder="Description" />
-            <button className="primary-button w-full justify-center" type="submit">
+            <button className="primary-button w-full justify-center" disabled={submitting} type="submit">
               <FolderPlus className="h-4 w-4" />
-              Create
+              {submitting ? "Creating" : "Create"}
             </button>
           </form>
         </aside>
         <section className="overflow-auto bg-white">
           {error ? <div className="border-b border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">{error}</div> : null}
+          {message ? <div className="border-b border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">{message}</div> : null}
           <table className="w-full table-fixed text-left text-sm">
             <thead className="sticky top-0 bg-slate-100 text-xs uppercase text-slate-600">
               <tr>
