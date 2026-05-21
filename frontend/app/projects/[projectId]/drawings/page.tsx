@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Toolbar } from "@/components/Toolbar";
 import { getDrawing, getProject, listDrawings } from "@/services/api";
 import type { Drawing, DrawingDetail, Project } from "@/types/domain";
+import { t } from "@/lib/i18n";
 
 export default function DrawingRepositoryPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId: projectIdParam } = use(params);
@@ -32,7 +33,7 @@ export default function DrawingRepositoryPage({ params }: { params: Promise<{ pr
         setSelected(null);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load repository.");
+      setError(err instanceof Error ? err.message : t("repositoryLoadFailed"));
     }
   }
 
@@ -58,48 +59,48 @@ export default function DrawingRepositoryPage({ params }: { params: Promise<{ pr
     <AppShell>
       <Toolbar
         crumbs={[
-          { label: "Projects", href: "/" },
-          { label: project?.code ?? `Project ${projectId}`, href: `/projects/${projectId}` },
-          { label: "Drawing Repository" },
+          { label: t("projects"), href: "/" },
+          { label: project?.code ?? `${t("project")} ${projectId}`, href: `/projects/${projectId}` },
+          { label: t("drawingRepository") },
         ]}
         actions={
           <>
-            <button className="text-button" onClick={load} title="Refresh drawings">
+            <button className="text-button" onClick={load} title={t("refresh")}>
               <RefreshCw className="h-4 w-4" />
-              Refresh
+              {t("refresh")}
             </button>
             <Link className="text-button" href={`/projects/${projectId}/register-imports`}>
               <FileSpreadsheet className="h-4 w-4" />
-              Register
+              {t("drawingRegister")}
             </Link>
             <Link className="text-button" href={`/projects/${projectId}/file-inventory`}>
               <FileSearch className="h-4 w-4" />
-              Files
+              {t("fileInventory")}
             </Link>
             <Link className="text-button" href={`/projects/${projectId}/validation`}>
               <ShieldCheck className="h-4 w-4" />
-              Validation
+              {t("validation")}
             </Link>
             <Link className="primary-button" href={`/projects/${projectId}/upload`}>
               <FileUp className="h-4 w-4" />
-              Upload
+              {t("upload")}
             </Link>
           </>
         }
       />
       <main className="grid h-[calc(100vh-93px)] grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_380px]">
         <aside className="border-r border-line bg-panel p-4">
-          <h2 className="text-sm font-semibold">Filters</h2>
-          <input className="field mt-3" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Drawing no or title" />
+          <h2 className="text-sm font-semibold">{t("filters")}</h2>
+          <input className="field mt-3" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("drawingNumberOrTitle")} />
           <select className="field mt-3" value={discipline} onChange={(event) => setDiscipline(event.target.value)}>
-            <option value="">All disciplines</option>
+            <option value="">{t("allDisciplines")}</option>
             {disciplines.map((item) => (
               <option key={item} value={item}>{item}</option>
             ))}
           </select>
           <div className="mt-5 border-t border-line pt-4 text-xs text-slate-500">
-            <div>Total drawings: {drawings.length}</div>
-            <div>Filtered: {filtered.length}</div>
+            <div>{t("totalDrawings")}：{drawings.length}</div>
+            <div>{t("filtered")}：{filtered.length}</div>
           </div>
         </aside>
         <section className="overflow-auto bg-white">
@@ -107,11 +108,11 @@ export default function DrawingRepositoryPage({ params }: { params: Promise<{ pr
           <table className="w-full table-fixed text-left text-sm">
             <thead className="sticky top-0 bg-slate-100 text-xs uppercase text-slate-600">
               <tr>
-                <th className="w-36 px-3 py-2">Drawing No</th>
-                <th className="px-3 py-2">Title</th>
-                <th className="w-28 px-3 py-2">Disc.</th>
-                <th className="w-28 px-3 py-2">Area</th>
-                <th className="w-32 px-3 py-2">Current</th>
+                <th className="w-36 px-3 py-2">{t("drawingNo")}</th>
+                <th className="px-3 py-2">{t("title")}</th>
+                <th className="w-28 px-3 py-2">{t("discipline")}</th>
+                <th className="w-28 px-3 py-2">{t("area")}</th>
+                <th className="w-32 px-3 py-2">{t("current")}</th>
               </tr>
             </thead>
             <tbody>
@@ -125,38 +126,38 @@ export default function DrawingRepositoryPage({ params }: { params: Promise<{ pr
                   <td className="truncate px-3 py-2">{drawing.title}</td>
                   <td className="px-3 py-2">{drawing.discipline ?? "-"}</td>
                   <td className="px-3 py-2">{drawing.area ?? "-"}</td>
-                  <td className="px-3 py-2">{drawing.current_revision_id ? "Assigned" : "None"}</td>
+                  <td className="px-3 py-2">{drawing.current_revision_id ? t("assigned") : t("none")}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {filtered.length === 0 ? <div className="p-8 text-sm text-slate-500">No drawings found.</div> : null}
+          {filtered.length === 0 ? <div className="p-8 text-sm text-slate-500">{t("noDrawingsFound")}</div> : null}
         </section>
         <aside className="border-l border-line bg-white p-4">
           {selected ? (
             <div>
-              <div className="text-xs uppercase text-slate-500">Selected Drawing</div>
+              <div className="text-xs uppercase text-slate-500">{t("selectedDrawing")}</div>
               <h2 className="mt-1 font-mono text-lg font-semibold">{selected.drawing_no}</h2>
               <p className="mt-2 text-sm text-slate-700">{selected.title}</p>
               <div className="mt-4">
                 <StatusBadge status={selected.current_revision?.lifecycle_status} />
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-y-2 text-sm">
-                <dt className="text-slate-500">Current Rev</dt>
+                <dt className="text-slate-500">{t("currentRevision")}</dt>
                 <dd className="text-right font-mono">{selected.current_revision?.revision_no ?? "-"}</dd>
-                <dt className="text-slate-500">Discipline</dt>
+                <dt className="text-slate-500">{t("discipline")}</dt>
                 <dd className="text-right">{selected.discipline ?? "-"}</dd>
-                <dt className="text-slate-500">Area</dt>
+                <dt className="text-slate-500">{t("area")}</dt>
                 <dd className="text-right">{selected.area ?? "-"}</dd>
-                <dt className="text-slate-500">System</dt>
+                <dt className="text-slate-500">{t("system")}</dt>
                 <dd className="text-right">{selected.system ?? "-"}</dd>
               </dl>
               <Link className="primary-button mt-5 w-full justify-center" href={`/drawings/${selected.id}`}>
-                Open Detail
+                {t("detail")}
               </Link>
             </div>
           ) : (
-            <div className="text-sm text-slate-500">Select a drawing.</div>
+            <div className="text-sm text-slate-500">{t("selectDrawing")}</div>
           )}
         </aside>
       </main>

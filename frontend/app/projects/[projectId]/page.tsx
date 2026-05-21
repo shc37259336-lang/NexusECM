@@ -8,6 +8,7 @@ import { AppShell } from "@/components/AppShell";
 import { Toolbar } from "@/components/Toolbar";
 import { createPackage, getProject, listDrawings, listPackages } from "@/services/api";
 import type { Drawing, Package, Project } from "@/types/domain";
+import { t } from "@/lib/i18n";
 
 export default function ProjectDetailPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId: projectIdParam } = use(params);
@@ -28,7 +29,7 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ projec
       setDrawings(drawingData);
       setPackages(packageData);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load project.");
+      setError(err instanceof Error ? err.message : t("projectLoadFailed"));
     }
   }
 
@@ -49,46 +50,46 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ projec
       form.reset();
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create package.");
+      setError(err instanceof Error ? err.message : t("failed"));
     }
   }
 
   return (
     <AppShell>
       <Toolbar
-        crumbs={[{ label: "Projects", href: "/" }, { label: project?.code ?? `Project ${projectId}` }]}
+        crumbs={[{ label: t("projects"), href: "/" }, { label: project?.code ?? `${t("project")} ${projectId}` }]}
         actions={
           <>
             <Link className="text-button" href={`/projects/${projectId}/drawings`}>
               <Table2 className="h-4 w-4" />
-              Repository
+              {t("drawingRepository")}
             </Link>
             <Link className="text-button" href={`/projects/${projectId}/register-imports`}>
               <FileSpreadsheet className="h-4 w-4" />
-              Register
+              {t("drawingRegister")}
             </Link>
             <Link className="text-button" href={`/projects/${projectId}/file-inventory`}>
               <FileSearch className="h-4 w-4" />
-              Files
+              {t("fileInventory")}
             </Link>
             <Link className="primary-button" href={`/projects/${projectId}/upload`}>
               <FileUp className="h-4 w-4" />
-              Upload
+              {t("upload")}
             </Link>
           </>
         }
       />
       <main className="grid h-[calc(100vh-93px)] grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_360px]">
         <aside className="border-r border-line bg-panel p-4">
-          <div className="text-xs uppercase text-slate-500">Project</div>
-          <h1 className="mt-1 text-lg font-semibold">{project?.name ?? "Loading"}</h1>
+          <div className="text-xs uppercase text-slate-500">{t("project")}</div>
+          <h1 className="mt-1 text-lg font-semibold">{project?.name ?? t("loading")}</h1>
           <dl className="mt-4 space-y-2 text-sm">
             <div>
-              <dt className="text-xs text-slate-500">Code</dt>
+              <dt className="text-xs text-slate-500">{t("code")}</dt>
               <dd className="font-mono">{project?.code ?? "-"}</dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">Description</dt>
+              <dt className="text-xs text-slate-500">{t("description")}</dt>
               <dd>{project?.description ?? "-"}</dd>
             </div>
           </dl>
@@ -96,16 +97,16 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ projec
         <section className="overflow-auto bg-white">
           {error ? <div className="border-b border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">{error}</div> : null}
           <div className="border-b border-line px-4 py-3">
-            <h2 className="text-sm font-semibold">Drawing Register Snapshot</h2>
-            <p className="mt-1 text-xs text-slate-500">{drawings.length} drawings in this project</p>
+            <h2 className="text-sm font-semibold">{t("drawingRegister")}</h2>
+            <p className="mt-1 text-xs text-slate-500">{t("totalDrawings")}：{drawings.length}</p>
           </div>
           <table className="w-full table-fixed text-left text-sm">
             <thead className="bg-slate-100 text-xs uppercase text-slate-600">
               <tr>
-                <th className="w-36 px-3 py-2">Drawing No</th>
-                <th className="px-3 py-2">Title</th>
-                <th className="w-28 px-3 py-2">Discipline</th>
-                <th className="w-28 px-3 py-2">Area</th>
+                <th className="w-36 px-3 py-2">{t("drawingNo")}</th>
+                <th className="px-3 py-2">{t("title")}</th>
+                <th className="w-28 px-3 py-2">{t("discipline")}</th>
+                <th className="w-28 px-3 py-2">{t("area")}</th>
               </tr>
             </thead>
             <tbody>
@@ -123,27 +124,30 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ projec
           </table>
         </section>
         <aside className="border-l border-line bg-white p-4">
-          <h2 className="text-sm font-semibold">Next Actions</h2>
+          <h2 className="text-sm font-semibold">{t("projectDashboardNav")}</h2>
           <div className="mt-3 space-y-2">
             <Link className="primary-button w-full justify-center" href={`/projects/${projectId}/drawings`}>
-              Open Repository
+              {t("drawings")}
             </Link>
             <Link className="text-button w-full justify-center" href={`/projects/${projectId}/upload`}>
-              Upload Drawing
+              {t("uploadDrawing")}
             </Link>
             <Link className="text-button w-full justify-center" href={`/projects/${projectId}/register-imports`}>
-              Register Import
+              {t("drawingRegister")}
             </Link>
             <Link className="text-button w-full justify-center" href={`/projects/${projectId}/file-inventory`}>
-              File Inventory
+              {t("fileInventory")}
             </Link>
             <Link className="text-button w-full justify-center" href={`/projects/${projectId}/validation`}>
               <ShieldCheck className="h-4 w-4" />
-              Validation
+              {t("validation")}
+            </Link>
+            <Link className="text-button w-full justify-center" href={`/projects/${projectId}/register-imports/diff`}>
+              {t("importDiff")}
             </Link>
           </div>
           <div className="mt-6 border-t border-line pt-4">
-            <h2 className="text-sm font-semibold">Packages</h2>
+            <h2 className="text-sm font-semibold">{t("packageManagement")}</h2>
             <div className="mt-3 max-h-52 overflow-auto border border-line">
               {packages.map((pkg) => (
                 <Link key={pkg.id} className="block border-b border-line px-3 py-2 text-sm hover:bg-slate-50" href={`/packages/${pkg.id}`}>
@@ -151,15 +155,15 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ projec
                   <span className="ml-2 text-slate-600">{pkg.name}</span>
                 </Link>
               ))}
-              {packages.length === 0 ? <div className="px-3 py-6 text-sm text-slate-500">No package tags.</div> : null}
+              {packages.length === 0 ? <div className="px-3 py-6 text-sm text-slate-500">{t("noPackages")}</div> : null}
             </div>
             <form className="mt-3 space-y-2" onSubmit={handleCreatePackage}>
-              <input className="field" name="code" placeholder="Package code" required />
-              <input className="field" name="name" placeholder="Package name" required />
-              <textarea className="min-h-16 w-full rounded border border-line bg-white px-3 py-2 text-sm" name="description" placeholder="Description" />
+              <input className="field" name="code" placeholder={t("packageCode")} required />
+              <input className="field" name="name" placeholder={t("packageName")} required />
+              <textarea className="min-h-16 w-full rounded border border-line bg-white px-3 py-2 text-sm" name="description" placeholder={t("description")} />
               <button className="primary-button w-full justify-center" type="submit">
                 <PackagePlus className="h-4 w-4" />
-                Create Package
+                {t("createPackage")}
               </button>
             </form>
           </div>

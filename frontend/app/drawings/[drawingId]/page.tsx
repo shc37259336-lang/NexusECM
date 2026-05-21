@@ -21,6 +21,7 @@ import {
   updateDrawing,
 } from "@/services/api";
 import type { DrawingDetail, DrawingRevision, Package, PackageSnapshot } from "@/types/domain";
+import { t } from "@/lib/i18n";
 
 export default function DrawingDetailPage({ params }: { params: Promise<{ drawingId: string }> }) {
   const { drawingId: drawingIdParam } = use(params);
@@ -63,7 +64,7 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
         ),
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load drawing.");
+      setError(err instanceof Error ? err.message : t("drawingLoadFailed"));
     }
   }
 
@@ -81,10 +82,10 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
         area: String(form.get("area") ?? ""),
         system: String(form.get("system") ?? ""),
       });
-      setMessage("Drawing metadata updated.");
+      setMessage(t("metadataUpdated"));
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Update failed.");
+      setError(err instanceof Error ? err.message : t("updateFailed"));
     }
   }
 
@@ -94,11 +95,11 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
     const formData = new FormData(form);
     try {
       const result = await addRevision(drawingId, formData);
-      setMessage(`Revision ${result.revision_no} uploaded.`);
+      setMessage(`${t("revisionUploaded")}：${result.revision_no}`);
       form.reset();
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Revision upload failed.");
+      setError(err instanceof Error ? err.message : t("drawingUploadFailed"));
     }
   }
 
@@ -106,14 +107,14 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
     try {
       if (bound) {
         await removeDrawingFromPackage(packageId, drawingId);
-        setMessage("Package binding removed.");
+        setMessage(t("packageBindingRemoved"));
       } else {
         await bindDrawingToPackage(packageId, drawingId);
-        setMessage("Drawing bound to package.");
+        setMessage(t("drawingBoundToPackage"));
       }
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Package update failed.");
+      setError(err instanceof Error ? err.message : t("packageUpdateFailed"));
     }
   }
 
@@ -121,11 +122,11 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
     <AppShell>
       <Toolbar
         crumbs={[
-          { label: "Projects", href: "/" },
-          { label: drawing ? `Project ${drawing.project_id}` : "Project", href: drawing ? `/projects/${drawing.project_id}/drawings` : undefined },
-          { label: drawing?.drawing_no ?? `Drawing ${drawingId}` },
+          { label: t("projects"), href: "/" },
+          { label: drawing ? `${t("project")} ${drawing.project_id}` : t("project"), href: drawing ? `/projects/${drawing.project_id}/drawings` : undefined },
+          { label: drawing?.drawing_no ?? `${t("drawing")} ${drawingId}` },
         ]}
-        actions={drawing ? <Link className="text-button" href={`/projects/${drawing.project_id}/drawings`}>Repository</Link> : null}
+        actions={drawing ? <Link className="text-button" href={`/projects/${drawing.project_id}/drawings`}>{t("drawingRepository")}</Link> : null}
       />
       <main className="flex min-h-[calc(100vh-93px)] flex-col lg:flex-row">
         <section className="flex-1 overflow-auto bg-white">
@@ -136,7 +137,7 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
               <div className="border-b border-line px-4 py-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="text-xs uppercase text-slate-500">Drawing Object</div>
+                    <div className="text-xs uppercase text-slate-500">{t("drawingObject")}</div>
                     <h1 className="mt-1 font-mono text-2xl font-semibold">{drawing.drawing_no}</h1>
                     <p className="mt-1 text-sm text-slate-600">{drawing.title}</p>
                   </div>
@@ -145,67 +146,67 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
               </div>
               <div className="grid grid-cols-1 gap-4 p-4 xl:grid-cols-2">
                 <form className="rounded border border-line bg-panel p-4" onSubmit={handleMetadata}>
-                  <h2 className="text-sm font-semibold">Drawing Metadata</h2>
+                  <h2 className="text-sm font-semibold">{t("drawingMetadata")}</h2>
                   <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
                     <label className="text-sm font-medium md:col-span-2">
-                      Title
+                      {t("title")}
                       <input className="field mt-1" name="title" defaultValue={drawing.title} required />
                     </label>
                     <label className="text-sm font-medium">
-                      Discipline
+                      {t("discipline")}
                       <input className="field mt-1" name="discipline" defaultValue={drawing.discipline ?? ""} />
                     </label>
                     <label className="text-sm font-medium">
-                      Area
+                      {t("area")}
                       <input className="field mt-1" name="area" defaultValue={drawing.area ?? ""} />
                     </label>
                     <label className="text-sm font-medium">
-                      System
+                      {t("system")}
                       <input className="field mt-1" name="system" defaultValue={drawing.system ?? ""} />
                     </label>
                   </div>
                   <button className="primary-button mt-4" type="submit">
                     <Save className="h-4 w-4" />
-                    Save
+                    {t("submit")}
                   </button>
                 </form>
                 <form className="rounded border border-line bg-panel p-4" onSubmit={handleRevision}>
-                  <h2 className="text-sm font-semibold">Add New Revision</h2>
+                  <h2 className="text-sm font-semibold">{t("addNewRevision")}</h2>
                   <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
                     <label className="text-sm font-medium">
-                      Revision No
+                      {t("revisionNo")}
                       <input className="field mt-1" name="revision_no" placeholder="R02" required />
                     </label>
                     <label className="text-sm font-medium">
-                      Lifecycle
+                      {t("lifecycle")}
                       <select className="field mt-1" name="lifecycle_status" defaultValue="IFC" required>
                         <option value="IFA">IFA</option>
                         <option value="IFR">IFR</option>
                         <option value="IFC">IFC</option>
-                        <option value="AS_BUILT">AS BUILT</option>
+                        <option value="AS_BUILT">AS_BUILT</option>
                       </select>
                     </label>
                     <label className="text-sm font-medium">
-                      Issue Date
+                      {t("issueDate")}
                       <input className="field mt-1" name="issue_date" type="date" />
                     </label>
                     <label className="text-sm font-medium">
-                      File
+                      {t("file")}
                       <input className="mt-1 block w-full rounded border border-line bg-white px-3 py-2 text-sm" name="file" type="file" required />
                     </label>
                     <label className="text-sm font-medium md:col-span-2">
-                      Change Note
+                      {t("changeNote")}
                       <textarea className="min-h-20 w-full rounded border border-line bg-white px-3 py-2 text-sm" name="change_note" />
                     </label>
                   </div>
                   <button className="primary-button mt-4" type="submit">
                     <FilePlus2 className="h-4 w-4" />
-                    Add Revision
+                    {t("addNewRevision")}
                   </button>
                 </form>
                 <section className="rounded border border-line bg-panel p-4 xl:col-span-2">
-                  <h2 className="text-sm font-semibold">Package Tags</h2>
-                  <p className="mt-1 text-xs text-slate-500">Packages are tag/view relationships. No files are copied.</p>
+                  <h2 className="text-sm font-semibold">{t("packageTags")}</h2>
+                  <p className="mt-1 text-xs text-slate-500">{t("packageTagsHint")}</p>
                   <div className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2">
                     {packages.map((pkg) => {
                       const bound = boundPackageIds.has(pkg.id);
@@ -217,26 +218,26 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
                           </div>
                           <button className="text-button" type="button" onClick={() => void handlePackageToggle(pkg.id, bound)}>
                             {bound ? <Unlink className="h-4 w-4" /> : <Link2 className="h-4 w-4" />}
-                            {bound ? "Remove" : "Bind"}
+                            {bound ? t("delete") : t("confirm")}
                           </button>
                         </div>
                       );
                     })}
-                    {packages.length === 0 ? <div className="text-sm text-slate-500">No packages in this project.</div> : null}
+                    {packages.length === 0 ? <div className="text-sm text-slate-500">{t("noPackages")}</div> : null}
                   </div>
                 </section>
                 <section className="rounded border border-line bg-panel p-4 xl:col-span-2">
-                  <h2 className="text-sm font-semibold">Issue Timeline from Excel Register</h2>
+                  <h2 className="text-sm font-semibold">{t("issueTimelineFromRegister")}</h2>
                   <div className="mt-3 overflow-auto border border-line bg-white">
                     <table className="w-full table-fixed text-left text-sm">
                       <thead className="bg-slate-100 text-xs uppercase text-slate-600">
                         <tr>
-                          <th className="w-20 px-3 py-2">Order</th>
-                          <th className="w-24 px-3 py-2">Issue</th>
-                          <th className="w-32 px-3 py-2">Date</th>
-                          <th className="w-28 px-3 py-2">Purpose</th>
-                          <th className="px-3 py-2">Summary</th>
-                          <th className="w-28 px-3 py-2">Current</th>
+                          <th className="w-20 px-3 py-2">{t("order")}</th>
+                          <th className="w-24 px-3 py-2">{t("issue")}</th>
+                          <th className="w-32 px-3 py-2">{t("date")}</th>
+                          <th className="w-28 px-3 py-2">{t("purpose")}</th>
+                          <th className="px-3 py-2">{t("summary")}</th>
+                          <th className="w-28 px-3 py-2">{t("current")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -249,17 +250,17 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
                               <PurposeBadge purpose={issue.issue_purpose} />
                             </td>
                             <td className="truncate px-3 py-2">{issue.title_block_summary ?? issue.change_note ?? "-"}</td>
-                            <td className="px-3 py-2">{issue.is_current ? "Current" : "-"}</td>
+                            <td className="px-3 py-2">{issue.is_current ? t("current") : "-"}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
-                    {issueHistory.length === 0 ? <div className="p-4 text-sm text-slate-500">No Excel issue history parsed for this drawing.</div> : null}
+                    {issueHistory.length === 0 ? <div className="p-4 text-sm text-slate-500">{t("noIssueHistory")}</div> : null}
                   </div>
                 </section>
                 <section className="rounded border border-line bg-panel p-4">
-                  <h2 className="text-sm font-semibold">Current Package Ownership</h2>
-                  <p className="mt-1 text-xs text-slate-500">Current tags derived from the latest processed register import.</p>
+                  <h2 className="text-sm font-semibold">{t("currentPackageOwnership")}</h2>
+                  <p className="mt-1 text-xs text-slate-500">{t("currentPackageOwnershipHint")}</p>
                   <div className="mt-3 space-y-2">
                     {currentPackages.map((pkg) => (
                       <Link key={pkg.id} className="flex items-center justify-between rounded border border-line bg-white px-3 py-2 text-sm hover:bg-slate-50" href={`/packages/${pkg.id}`}>
@@ -267,18 +268,18 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
                         <span className="truncate text-slate-600">{pkg.name}</span>
                       </Link>
                     ))}
-                    {currentPackages.length === 0 ? <div className="text-sm text-slate-500">No current package ownership.</div> : null}
+                    {currentPackages.length === 0 ? <div className="text-sm text-slate-500">{t("noCurrentPackageOwnership")}</div> : null}
                   </div>
                 </section>
                 <section className="rounded border border-line bg-panel p-4">
-                  <h2 className="text-sm font-semibold">Package Snapshot History</h2>
+                  <h2 className="text-sm font-semibold">{t("packageSnapshotHistory")}</h2>
                   <div className="mt-3 max-h-72 overflow-auto border border-line bg-white">
                     <table className="w-full table-fixed text-left text-sm">
                       <thead className="bg-slate-100 text-xs uppercase text-slate-600">
                         <tr>
-                          <th className="w-40 px-3 py-2">Imported At</th>
-                          <th className="w-24 px-3 py-2">Import</th>
-                          <th className="px-3 py-2">Packages</th>
+                          <th className="w-40 px-3 py-2">{t("importedAt")}</th>
+                          <th className="w-24 px-3 py-2">{t("import")}</th>
+                          <th className="px-3 py-2">{t("packages")}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -295,7 +296,7 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
                         ))}
                       </tbody>
                     </table>
-                    {packageHistory.length === 0 ? <div className="p-4 text-sm text-slate-500">No package snapshots yet.</div> : null}
+                    {packageHistory.length === 0 ? <div className="p-4 text-sm text-slate-500">{t("noPackageSnapshots")}</div> : null}
                   </div>
                 </section>
               </div>
@@ -303,10 +304,10 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
                 <table className="w-full table-fixed text-left text-sm">
                   <thead className="bg-slate-100 text-xs uppercase text-slate-600">
                     <tr>
-                      <th className="w-28 px-3 py-2">Revision</th>
-                      <th className="w-32 px-3 py-2">Status</th>
-                      <th className="px-3 py-2">File</th>
-                      <th className="w-36 px-3 py-2">Current</th>
+                      <th className="w-28 px-3 py-2">{t("revision")}</th>
+                      <th className="w-32 px-3 py-2">{t("fileStatus")}</th>
+                      <th className="px-3 py-2">{t("file")}</th>
+                      <th className="w-36 px-3 py-2">{t("current")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -315,7 +316,7 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
                         <td className="px-3 py-2 font-mono font-semibold">{revision.revision_no}</td>
                         <td className="px-3 py-2"><StatusBadge status={revision.lifecycle_status} /></td>
                         <td className="truncate px-3 py-2">{revision.file_name}</td>
-                        <td className="px-3 py-2">{revision.is_current ? "Current" : "-"}</td>
+                        <td className="px-3 py-2">{revision.is_current ? t("current") : "-"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -323,7 +324,7 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
               </div>
             </div>
           ) : (
-            <div className="p-8 text-sm text-slate-500">Loading drawing.</div>
+            <div className="p-8 text-sm text-slate-500">{t("loadingDrawing")}</div>
           )}
         </section>
         <RevisionHistoryPanel revisions={drawing?.revisions ?? []} onChanged={load} />

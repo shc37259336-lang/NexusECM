@@ -1,4 +1,5 @@
 import type { LifecycleStatus } from "@/types/domain";
+import { t } from "@/lib/i18n";
 
 const styles: Record<LifecycleStatus, string> = {
   IFA: "bg-amber-100 text-amber-800 border border-amber-200",
@@ -11,8 +12,8 @@ const styles: Record<LifecycleStatus, string> = {
 
 export function StatusBadge({ status }: { status: LifecycleStatus | null | undefined }) {
   if (!status) {
-    return <span className="status-pill border border-line bg-white text-slate-500">No current</span>;
+    return <span className="status-pill border border-line bg-white text-slate-500">{t("noCurrent")}</span>;
   }
 
-  return <span className={`status-pill ${styles[status]}`}>{status.replace("_", " ")}</span>;
+  return <span className={`status-pill ${styles[status]}`}>{status}</span>;
 }

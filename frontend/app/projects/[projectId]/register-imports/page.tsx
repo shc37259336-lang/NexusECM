@@ -13,6 +13,7 @@ import {
   uploadRegisterImport,
 } from "@/services/api";
 import type { Project, RegisterImport, RegisterImportResult } from "@/types/domain";
+import { t } from "@/lib/i18n";
 
 export default function RegisterImportsPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId: projectIdParam } = use(params);
@@ -33,7 +34,7 @@ export default function RegisterImportsPage({ params }: { params: Promise<{ proj
       setProject(projectData);
       setImports(importData);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load register imports.");
+      setError(err instanceof Error ? err.message : t("registerImportFailed"));
     }
   }
 
@@ -53,7 +54,7 @@ export default function RegisterImportsPage({ params }: { params: Promise<{ proj
       form.reset();
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Register upload failed.");
+      setError(err instanceof Error ? err.message : t("registerImportFailed"));
     } finally {
       setUploading(false);
     }
@@ -63,76 +64,76 @@ export default function RegisterImportsPage({ params }: { params: Promise<{ proj
     <AppShell>
       <Toolbar
         crumbs={[
-          { label: "Projects", href: "/" },
-          { label: project?.code ?? `Project ${projectId}`, href: `/projects/${projectId}` },
-          { label: "Register Imports" },
+          { label: t("projects"), href: "/" },
+          { label: project?.code ?? `${t("project")} ${projectId}`, href: `/projects/${projectId}` },
+          { label: t("registerImport") },
         ]}
         actions={
           <>
-            <button className="text-button" onClick={load} title="Refresh import history">
+            <button className="text-button" onClick={load} title={t("refresh")}>
               <RefreshCw className="h-4 w-4" />
-              Refresh
+              {t("refresh")}
             </button>
             <a className="primary-button" href={registerTemplateUrl()}>
               <Download className="h-4 w-4" />
-              Template
+              {t("template")}
             </a>
-            <Link className="text-button" href={`/projects/${projectId}/register-imports/diff`}>Diff</Link>
+            <Link className="text-button" href={`/projects/${projectId}/register-imports/diff`}>{t("importDiff")}</Link>
           </>
         }
       />
       <main className="grid min-h-[calc(100vh-93px)] grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)_380px]">
         <aside className="border-r border-line bg-panel p-4">
-          <div className="text-xs uppercase text-slate-500">Excel Master Data</div>
-          <h1 className="mt-1 text-lg font-semibold">Drawing Register Import</h1>
+          <div className="text-xs uppercase text-slate-500">{t("drawingRegister")}</div>
+          <h1 className="mt-1 text-lg font-semibold">{t("registerImport")}</h1>
           <div className="mt-4 space-y-3 text-sm text-slate-600">
-            <p>Excel register is the authoritative source for drawing metadata, issue history, latest issue, and current package ownership.</p>
-            <p>DWG/PDF files remain physical attachments. Package ownership is maintained as tags and snapshots, not copied folders.</p>
+            <p>{t("registerImportHint1")}</p>
+            <p>{t("registerImportHint2")}</p>
           </div>
           <a className="text-button mt-5 w-full justify-center" href={registerTemplateUrl()}>
             <Download className="h-4 w-4" />
-            Download Official Template
+            {t("downloadTemplate")}
           </a>
         </aside>
 
         <section className="overflow-auto bg-white">
           {error ? <div className="border-b border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">{error}</div> : null}
           <div className="border-b border-line px-4 py-3">
-            <h2 className="text-sm font-semibold">Upload Register</h2>
-            <p className="mt-1 text-xs text-slate-500">Accepted format: .xlsx wide-format drawing register with dynamic issue triplets.</p>
+            <h2 className="text-sm font-semibold">{t("uploadRegister")}</h2>
+            <p className="mt-1 text-xs text-slate-500">{t("uploadRegisterHint")}</p>
           </div>
           <form className="grid grid-cols-1 gap-3 border-b border-line p-4 md:grid-cols-2" onSubmit={handleUpload}>
             <label className="text-sm font-medium">
-              Register Name
-              <input className="field mt-1" name="register_name" placeholder="Master Drawing Register" />
+              {t("registerName")}
+              <input className="field mt-1" name="register_name" placeholder="主图纸台账" />
             </label>
             <label className="text-sm font-medium">
-              Register Version
+              {t("registerVersion")}
               <input className="field mt-1" name="register_version" placeholder="2026-06" />
             </label>
             <label className="text-sm font-medium">
-              Imported By
-              <input className="field mt-1" name="imported_by" placeholder="Planner / DC" />
+              {t("importedBy")}
+              <input className="field mt-1" name="imported_by" placeholder="计划 / 文控" />
             </label>
             <label className="text-sm font-medium">
-              Excel File
+              Excel {t("file")}
               <input className="mt-1 block w-full rounded border border-line bg-white px-3 py-2 text-sm" name="file" type="file" accept=".xlsx" required />
             </label>
             <label className="text-sm font-medium md:col-span-2">
-              Remark
+              {t("remark")}
               <textarea className="min-h-20 w-full rounded border border-line bg-white px-3 py-2 text-sm" name="remark" />
             </label>
             <div className="md:col-span-2">
               <button className="primary-button" disabled={uploading} type="submit">
                 <Upload className="h-4 w-4" />
-                {uploading ? "Uploading" : "Upload and Process"}
+                {uploading ? t("uploading") : t("upload")}
               </button>
             </div>
           </form>
 
           {result ? (
             <section className="border-b border-line p-4">
-              <h2 className="text-sm font-semibold">Latest Import Summary</h2>
+              <h2 className="text-sm font-semibold">{t("latestImportSummary")}</h2>
               <SummaryGrid result={result} />
               <Warnings result={result} />
             </section>
@@ -140,18 +141,18 @@ export default function RegisterImportsPage({ params }: { params: Promise<{ proj
 
           <section>
             <div className="border-b border-line px-4 py-3">
-              <h2 className="text-sm font-semibold">Import History</h2>
+              <h2 className="text-sm font-semibold">{t("registerImportHistory")}</h2>
             </div>
             <table className="w-full table-fixed text-left text-sm">
               <thead className="bg-slate-100 text-xs uppercase text-slate-600">
                 <tr>
-                  <th className="w-40 px-3 py-2">Imported At</th>
-                  <th className="w-52 px-3 py-2">Register</th>
-                  <th className="w-28 px-3 py-2">Version</th>
-                  <th className="px-3 py-2">File</th>
-                  <th className="w-28 px-3 py-2">By</th>
-                  <th className="w-28 px-3 py-2">Hash</th>
-                  <th className="w-24 px-3 py-2">Action</th>
+                  <th className="w-40 px-3 py-2">{t("importedAt")}</th>
+                  <th className="w-52 px-3 py-2">{t("drawingRegister")}</th>
+                  <th className="w-28 px-3 py-2">{t("version")}</th>
+                  <th className="px-3 py-2">{t("file")}</th>
+                  <th className="w-28 px-3 py-2">{t("by")}</th>
+                  <th className="w-28 px-3 py-2">{t("hash")}</th>
+                  <th className="w-24 px-3 py-2">{t("action")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -164,35 +165,35 @@ export default function RegisterImportsPage({ params }: { params: Promise<{ proj
                     <td className="px-3 py-2">{item.imported_by ?? "-"}</td>
                     <td className="font-mono px-3 py-2">{item.file_hash.slice(0, 10)}</td>
                     <td className="px-3 py-2">
-                      <Link className="text-button" href={`/register-imports/${item.id}`}>Detail</Link>
+                      <Link className="text-button" href={`/register-imports/${item.id}`}>{t("detail")}</Link>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {imports.length === 0 ? <div className="p-8 text-sm text-slate-500">No register imports yet.</div> : null}
+            {imports.length === 0 ? <div className="p-8 text-sm text-slate-500">{t("noRegisterImports")}</div> : null}
           </section>
         </section>
 
         <aside className="border-l border-line bg-white p-4">
-          <h2 className="text-sm font-semibold">Workflow Check</h2>
+          <h2 className="text-sm font-semibold">{t("workflowCheck")}</h2>
           <dl className="mt-3 space-y-3 text-sm">
             <div>
-              <dt className="text-xs uppercase text-slate-500">Identity</dt>
+              <dt className="text-xs uppercase text-slate-500">{t("identity")}</dt>
               <dd className="font-mono">drawing_no</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase text-slate-500">Current Issue</dt>
-              <dd>latest_revision or highest issue_order</dd>
+              <dt className="text-xs uppercase text-slate-500">{t("currentIssue")}</dt>
+              <dd>{t("currentIssueRule")}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase text-slate-500">Packages</dt>
-              <dd>Current tags plus immutable import snapshots</dd>
+              <dt className="text-xs uppercase text-slate-500">{t("packages")}</dt>
+              <dd>{t("packageRule")}</dd>
             </div>
           </dl>
           <Link className="primary-button mt-5 w-full justify-center" href={`/projects/${projectId}/drawings`}>
             <FileSpreadsheet className="h-4 w-4" />
-            Drawing Repository
+            {t("drawingRepository")}
           </Link>
         </aside>
       </main>
@@ -202,15 +203,15 @@ export default function RegisterImportsPage({ params }: { params: Promise<{ proj
 
 function SummaryGrid({ result }: { result: RegisterImportResult }) {
   const items = [
-    ["Rows", result.summary.total_rows],
-    ["Drawings Created", result.summary.drawings_created],
-    ["Drawings Updated", result.summary.drawings_updated],
-    ["Issues Created", result.summary.issues_created],
-    ["Duplicate Issues", result.summary.issues_skipped_as_duplicates],
-    ["Packages Created", result.summary.packages_created],
-    ["Snapshots", result.summary.package_snapshots_created],
-    ["Files Matched", result.summary.files_matched],
-    ["Files Unmatched", result.summary.files_unmatched],
+    [t("rows"), result.summary.total_rows],
+    [t("drawingsCreated"), result.summary.drawings_created],
+    [t("drawingsUpdated"), result.summary.drawings_updated],
+    [t("issuesCreated"), result.summary.issues_created],
+    [t("duplicateIssues"), result.summary.issues_skipped_as_duplicates],
+    [t("packagesCreated"), result.summary.packages_created],
+    [t("snapshots"), result.summary.package_snapshots_created],
+    [t("filesMatched"), result.summary.files_matched],
+    [t("filesUnmatched"), result.summary.files_unmatched],
   ];
   return (
     <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">

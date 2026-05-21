@@ -8,6 +8,7 @@ import { AppShell } from "@/components/AppShell";
 import { Toolbar } from "@/components/Toolbar";
 import { createFileScan, getFileScan, getProject, listFileScans } from "@/services/api";
 import type { FileScanBatch, FileScanBatchDetail, Project } from "@/types/domain";
+import { matchStatusLabel, t } from "@/lib/i18n";
 
 export default function FileInventoryPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId: projectIdParam } = use(params);
@@ -26,7 +27,7 @@ export default function FileInventoryPage({ params }: { params: Promise<{ projec
       setScans(scanData);
       if (scanData[0]) setSelected(await getFileScan(scanData[0].id));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load file inventory.");
+      setError(err instanceof Error ? err.message : t("fileScanFailed"));
     }
   }
 
@@ -42,7 +43,7 @@ export default function FileInventoryPage({ params }: { params: Promise<{ projec
     setError(null);
     try {
       const result = await createFileScan(projectId, {
-        scan_name: String(formData.get("scan_name") ?? "Repository Scan"),
+        scan_name: String(formData.get("scan_name") ?? t("repositoryScan")),
         root_path: String(formData.get("root_path") ?? ""),
         scanned_by: String(formData.get("scanned_by") ?? ""),
         remark: String(formData.get("remark") ?? ""),
@@ -51,7 +52,7 @@ export default function FileInventoryPage({ params }: { params: Promise<{ projec
       form.reset();
       setScans(await listFileScans(projectId));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Scan failed.");
+      setError(err instanceof Error ? err.message : t("fileScanFailed"));
     } finally {
       setScanning(false);
     }
@@ -65,52 +66,52 @@ export default function FileInventoryPage({ params }: { params: Promise<{ projec
     <AppShell>
       <Toolbar
         crumbs={[
-          { label: "Projects", href: "/" },
-          { label: project?.code ?? `Project ${projectId}`, href: `/projects/${projectId}` },
-          { label: "File Inventory" },
+          { label: t("projects"), href: "/" },
+          { label: project?.code ?? `${t("project")} ${projectId}`, href: `/projects/${projectId}` },
+          { label: t("fileInventory") },
         ]}
         actions={
           <>
-            <button className="text-button" onClick={load} title="Refresh inventory">
+            <button className="text-button" onClick={load} title={t("refresh")}>
               <RefreshCw className="h-4 w-4" />
-              Refresh
+              {t("refresh")}
             </button>
-            <Link className="text-button" href={`/projects/${projectId}/validation`}>Validation</Link>
+            <Link className="text-button" href={`/projects/${projectId}/validation`}>{t("validation")}</Link>
           </>
         }
       />
       <main className="grid min-h-[calc(100vh-93px)] grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)_360px]">
         <aside className="border-r border-line bg-panel p-4">
           <FolderSearch className="h-5 w-5 text-steel" />
-          <h1 className="mt-2 text-lg font-semibold">Repository Scan</h1>
-          <p className="mt-2 text-sm text-slate-600">Scan DWG/PDF/DXF files recursively. Files are not copied; only metadata and SHA-256 are recorded.</p>
+          <h1 className="mt-2 text-lg font-semibold">{t("repositoryScan")}</h1>
+          <p className="mt-2 text-sm text-slate-600">{t("fileScanHint")}</p>
           <form className="mt-4 space-y-3" onSubmit={handleScan}>
-            <input className="field" name="scan_name" placeholder="Scan name" defaultValue="Repository Scan" required />
-            <input className="field" name="root_path" placeholder="/path/to/project/files" required />
-            <input className="field" name="scanned_by" placeholder="Scanned by" />
-            <textarea className="min-h-16 w-full rounded border border-line bg-white px-3 py-2 text-sm" name="remark" placeholder="Remark" />
+            <input className="field" name="scan_name" placeholder={t("scanName")} defaultValue={t("repositoryScan")} required />
+            <input className="field" name="root_path" placeholder={t("scanRootPath")} required />
+            <input className="field" name="scanned_by" placeholder={t("scannedBy")} />
+            <textarea className="min-h-16 w-full rounded border border-line bg-white px-3 py-2 text-sm" name="remark" placeholder={t("remark")} />
             <button className="primary-button w-full justify-center" disabled={scanning} type="submit">
               <FolderSearch className="h-4 w-4" />
-              {scanning ? "Scanning" : "Start Scan"}
+              {scanning ? t("processing") : t("startScan")}
             </button>
           </form>
         </aside>
         <section className="overflow-auto bg-white">
           {error ? <div className="border-b border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">{error}</div> : null}
           <div className="grid grid-cols-2 gap-3 border-b border-line p-4 md:grid-cols-4">
-            <Metric label="Files" value={selected?.file_count ?? 0} />
-            <Metric label="Matched Drawings" value={selected?.matched_count ?? 0} />
-            <Metric label="Unmatched" value={selected?.unmatched_count ?? 0} />
-            <Metric label="Duplicate Hash" value={selected?.duplicate_hash_count ?? 0} />
+            <Metric label={t("files")} value={selected?.file_count ?? 0} />
+            <Metric label={t("matchedDrawings")} value={selected?.matched_count ?? 0} />
+            <Metric label={t("unregistered")} value={selected?.unmatched_count ?? 0} />
+            <Metric label={t("duplicateHash")} value={selected?.duplicate_hash_count ?? 0} />
           </div>
           <table className="w-full table-fixed text-left text-sm">
             <thead className="sticky top-0 bg-slate-100 text-xs uppercase text-slate-600">
               <tr>
-                <th className="w-64 px-3 py-2">File</th>
-                <th className="w-28 px-3 py-2">Status</th>
-                <th className="w-36 px-3 py-2">Drawing No</th>
-                <th className="w-24 px-3 py-2">Ext</th>
-                <th className="px-3 py-2">Path</th>
+                <th className="w-64 px-3 py-2">{t("file")}</th>
+                <th className="w-28 px-3 py-2">{t("fileStatus")}</th>
+                <th className="w-36 px-3 py-2">{t("drawingNo")}</th>
+                <th className="w-24 px-3 py-2">{t("ext")}</th>
+                <th className="px-3 py-2">{t("path")}</th>
               </tr>
             </thead>
             <tbody>
@@ -125,10 +126,10 @@ export default function FileInventoryPage({ params }: { params: Promise<{ projec
               ))}
             </tbody>
           </table>
-          {!selected ? <div className="p-8 text-sm text-slate-500">No scan selected.</div> : null}
+          {!selected ? <div className="p-8 text-sm text-slate-500">{t("noScanSelected")}</div> : null}
         </section>
         <aside className="border-l border-line bg-white p-4">
-          <h2 className="text-sm font-semibold">Scan History</h2>
+          <h2 className="text-sm font-semibold">{t("scanHistory")}</h2>
           <div className="mt-3 max-h-[calc(100vh-160px)] overflow-auto border border-line">
             {scans.map((scan) => (
               <button key={scan.id} className="block w-full border-b border-line px-3 py-2 text-left text-sm hover:bg-slate-50" onClick={() => void openScan(scan.id)}>
@@ -137,7 +138,7 @@ export default function FileInventoryPage({ params }: { params: Promise<{ projec
                 <div className="mt-1 font-mono text-xs">{scan.file_count} files</div>
               </button>
             ))}
-            {scans.length === 0 ? <div className="px-3 py-6 text-sm text-slate-500">No file scans yet.</div> : null}
+            {scans.length === 0 ? <div className="px-3 py-6 text-sm text-slate-500">{t("noFileScans")}</div> : null}
           </div>
         </aside>
       </main>
@@ -151,5 +152,5 @@ function Metric({ label, value }: { label: string; value: number }) {
 
 function MatchBadge({ status }: { status: string }) {
   const color = status === "MATCHED" ? "bg-emerald-100 text-emerald-800" : status === "UNMATCHED" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800";
-  return <span className={`status-pill ${color}`}>{status}</span>;
+  return <span className={`status-pill ${color}`}>{matchStatusLabel(status)}</span>;
 }

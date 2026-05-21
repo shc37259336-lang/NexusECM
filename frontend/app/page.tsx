@@ -8,6 +8,7 @@ import { AppShell } from "@/components/AppShell";
 import { Toolbar } from "@/components/Toolbar";
 import { ApiError, createProject, listProjects } from "@/services/api";
 import type { Project } from "@/types/domain";
+import { t } from "@/lib/i18n";
 
 export default function ProjectListPage() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -26,7 +27,7 @@ export default function ProjectListPage() {
       setProjects(data);
       setSelectedId((current) => preferredProjectId ?? current ?? data[0]?.id ?? null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load projects.");
+      setError(err instanceof Error ? err.message : t("projectsLoadFailed"));
     } finally {
       setLoading(false);
     }
@@ -51,12 +52,12 @@ export default function ProjectListPage() {
       });
       formElement.reset();
       await loadProjects(project.id);
-      setMessage(`Project ${project.code} created.`);
+      setMessage(`${t("projectCreated")}：${project.code}`);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
-        setError("Project code already exists.");
+        setError(t("projectCodeExists"));
       } else {
-        setError(err instanceof Error ? err.message : "Failed to create project.");
+        setError(err instanceof Error ? err.message : t("failed"));
       }
     } finally {
       setSubmitting(false);
@@ -76,26 +77,26 @@ export default function ProjectListPage() {
   return (
     <AppShell>
       <Toolbar
-        crumbs={[{ label: "Projects" }]}
+        crumbs={[{ label: t("projects") }]}
         actions={
-          <button className="text-button" onClick={() => void loadProjects()} title="Refresh projects">
+          <button className="text-button" onClick={() => void loadProjects()} title={t("refresh")}>
             <RefreshCw className="h-4 w-4" />
-            Refresh
+            {t("refresh")}
           </button>
         }
       />
       <main className="grid h-[calc(100vh-93px)] grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)_360px]">
         <aside className="border-r border-line bg-panel p-4">
-          <h2 className="text-sm font-semibold">Filters</h2>
-          <input className="field mt-3" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search project" />
+          <h2 className="text-sm font-semibold">{t("filters")}</h2>
+          <input className="field mt-3" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("searchProject")} />
           <form className="mt-5 space-y-2 border-t border-line pt-4" onSubmit={handleCreate}>
-            <h3 className="text-sm font-semibold">New Project</h3>
-            <input className="field" name="code" placeholder="Project code" required />
-            <input className="field" name="name" placeholder="Project name" required />
-            <textarea className="min-h-20 w-full rounded border border-line bg-white px-3 py-2 text-sm" name="description" placeholder="Description" />
+            <h3 className="text-sm font-semibold">{t("newProject")}</h3>
+            <input className="field" name="code" placeholder={t("projectCode")} required />
+            <input className="field" name="name" placeholder={t("projectName")} required />
+            <textarea className="min-h-20 w-full rounded border border-line bg-white px-3 py-2 text-sm" name="description" placeholder={t("description")} />
             <button className="primary-button w-full justify-center" disabled={submitting} type="submit">
               <FolderPlus className="h-4 w-4" />
-              {submitting ? "Creating" : "Create"}
+              {submitting ? t("creating") : t("create")}
             </button>
           </form>
         </aside>
@@ -105,10 +106,10 @@ export default function ProjectListPage() {
           <table className="w-full table-fixed text-left text-sm">
             <thead className="sticky top-0 bg-slate-100 text-xs uppercase text-slate-600">
               <tr>
-                <th className="w-32 px-3 py-2">Code</th>
-                <th className="px-3 py-2">Name</th>
-                <th className="px-3 py-2">Description</th>
-                <th className="w-40 px-3 py-2">Updated</th>
+                <th className="w-32 px-3 py-2">{t("code")}</th>
+                <th className="px-3 py-2">{t("name")}</th>
+                <th className="px-3 py-2">{t("description")}</th>
+                <th className="w-40 px-3 py-2">{t("updated")}</th>
               </tr>
             </thead>
             <tbody>
@@ -126,26 +127,44 @@ export default function ProjectListPage() {
               ))}
             </tbody>
           </table>
-          {!loading && filtered.length === 0 ? <div className="p-8 text-sm text-slate-500">No projects found.</div> : null}
+          {!loading && filtered.length === 0 ? <div className="p-8 text-sm text-slate-500">{t("noProjectsFound")}</div> : null}
         </section>
         <aside className="border-l border-line bg-white p-4">
           {selected ? (
             <div>
-              <div className="text-xs uppercase text-slate-500">Selected Project</div>
+              <div className="text-xs uppercase text-slate-500">{t("selectedProject")}</div>
               <h1 className="mt-1 text-xl font-semibold">{selected.name}</h1>
               <div className="mt-2 font-mono text-sm text-steel">{selected.code}</div>
-              <p className="mt-4 text-sm text-slate-600">{selected.description ?? "No description."}</p>
-              <div className="mt-5 flex gap-2">
-                <Link className="primary-button" href={`/projects/${selected.id}`}>
-                  Open
-                </Link>
-                <Link className="text-button" href={`/projects/${selected.id}/upload`}>
-                  Upload
-                </Link>
+              <p className="mt-4 text-sm text-slate-600">{selected.description ?? t("noDescription")}</p>
+              <div className="mt-5 border-t border-line pt-4">
+                <h2 className="text-sm font-semibold">{t("projectDashboardNav")}</h2>
+                <div className="mt-3 grid grid-cols-1 gap-2">
+                  <Link className="primary-button w-full justify-center" href={`/projects/${selected.id}`}>
+                    {t("projectOverview")}
+                  </Link>
+                  <Link className="text-button w-full justify-center" href={`/projects/${selected.id}/drawings`}>
+                    {t("drawings")}
+                  </Link>
+                  <Link className="text-button w-full justify-center" href={`/projects/${selected.id}/register-imports`}>
+                    {t("drawingRegister")}
+                  </Link>
+                  <Link className="text-button w-full justify-center" href={`/projects/${selected.id}/file-inventory`}>
+                    {t("fileInventory")}
+                  </Link>
+                  <Link className="text-button w-full justify-center" href={`/projects/${selected.id}`}>
+                    {t("packageManagement")}
+                  </Link>
+                  <Link className="text-button w-full justify-center" href={`/projects/${selected.id}/validation`}>
+                    {t("validation")}
+                  </Link>
+                  <Link className="text-button w-full justify-center" href={`/projects/${selected.id}/register-imports/diff`}>
+                    {t("importDiff")}
+                  </Link>
+                </div>
               </div>
             </div>
           ) : (
-            <div className="text-sm text-slate-500">Select a project.</div>
+            <div className="text-sm text-slate-500">{t("selectProject")}</div>
           )}
         </aside>
       </main>

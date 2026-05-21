@@ -6,6 +6,7 @@ import { useState } from "react";
 import { revisionDownloadUrl, voidRevision } from "@/services/api";
 import type { DrawingRevision } from "@/types/domain";
 import { StatusBadge } from "@/components/StatusBadge";
+import { t } from "@/lib/i18n";
 
 export function RevisionHistoryPanel({
   revisions,
@@ -18,7 +19,7 @@ export function RevisionHistoryPanel({
   const [error, setError] = useState<string | null>(null);
 
   async function handleVoid(revision: DrawingRevision) {
-    const reason = window.prompt(`Void revision ${revision.revision_no}. Reason:`);
+    const reason = window.prompt(`${t("voidRevision")} ${revision.revision_no}：${t("voidRevisionPrompt")}`);
     if (!reason) return;
     setBusyId(revision.id);
     setError(null);
@@ -26,7 +27,7 @@ export function RevisionHistoryPanel({
       await voidRevision(revision.id, { reason, void_by: "frontend" });
       onChanged?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to void revision.");
+      setError(err instanceof Error ? err.message : t("revisionVoidFailed"));
     } finally {
       setBusyId(null);
     }
@@ -35,8 +36,8 @@ export function RevisionHistoryPanel({
   return (
     <aside className="w-full border-l border-line bg-white lg:w-96">
       <div className="border-b border-line px-4 py-3">
-        <h2 className="text-sm font-semibold">Revision History</h2>
-        <p className="mt-1 text-xs text-slate-500">{revisions.length} stored revisions</p>
+        <h2 className="text-sm font-semibold">{t("revisionHistory")}</h2>
+        <p className="mt-1 text-xs text-slate-500">{revisions.length} {t("revision")}</p>
       </div>
       {error ? <div className="border-b border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-800">{error}</div> : null}
       <div className="max-h-[calc(100vh-145px)] overflow-auto">
@@ -50,11 +51,11 @@ export function RevisionHistoryPanel({
               <StatusBadge status={revision.lifecycle_status} />
             </div>
             <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-              <dt className="text-slate-500">Current</dt>
-              <dd className="text-right font-medium">{revision.is_current ? "Yes" : "No"}</dd>
-              <dt className="text-slate-500">Issued</dt>
+              <dt className="text-slate-500">{t("current")}</dt>
+              <dd className="text-right font-medium">{revision.is_current ? t("yes") : t("no")}</dd>
+              <dt className="text-slate-500">{t("issueDate")}</dt>
               <dd className="text-right">{revision.issue_date ?? "-"}</dd>
-              <dt className="text-slate-500">Hash</dt>
+              <dt className="text-slate-500">{t("hash")}</dt>
               <dd className="truncate text-right font-mono" title={revision.file_hash}>
                 {revision.file_hash.slice(0, 12)}
               </dd>
@@ -64,23 +65,23 @@ export function RevisionHistoryPanel({
             <div className="mt-3 flex items-center gap-2">
               <a className="text-button" href={revisionDownloadUrl(revision.id)}>
                 <Download className="h-4 w-4" />
-                Download
+                {t("download")}
               </a>
               {!revision.is_void ? (
                 <button
                   className="text-button"
                   disabled={busyId === revision.id}
                   onClick={() => handleVoid(revision)}
-                  title="Void revision"
+                  title={t("voidRevision")}
                 >
                   <RotateCcw className="h-4 w-4" />
-                  Void
+                  {t("voidRevision")}
                 </button>
               ) : null}
             </div>
           </div>
         ))}
-        {revisions.length === 0 ? <div className="px-4 py-8 text-sm text-slate-500">No revisions.</div> : null}
+        {revisions.length === 0 ? <div className="px-4 py-8 text-sm text-slate-500">{t("noRevisions")}</div> : null}
       </div>
     </aside>
   );

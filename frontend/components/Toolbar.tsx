@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, Home } from "lucide-react";
+import { t } from "@/lib/i18n";
 
 interface Crumb {
   label: string;
@@ -11,7 +12,7 @@ export function Toolbar({ crumbs, actions }: { crumbs: Crumb[]; actions?: React.
     <div className="border-b border-line bg-white px-4 py-2">
       <div className="flex min-h-9 items-center justify-between gap-3">
         <nav className="flex min-w-0 items-center gap-1 text-sm">
-          <Link href="/" className="icon-button" title="Projects">
+          <Link href="/" className="icon-button" title={t("projects")}>
             <Home className="h-4 w-4" />
           </Link>
           {crumbs.map((crumb) => (

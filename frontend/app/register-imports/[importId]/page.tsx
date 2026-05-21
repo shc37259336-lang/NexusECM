@@ -8,6 +8,7 @@ import { AppShell } from "@/components/AppShell";
 import { Toolbar } from "@/components/Toolbar";
 import { getRegisterImport, reprocessRegisterImport } from "@/services/api";
 import type { RegisterImportResult } from "@/types/domain";
+import { t } from "@/lib/i18n";
 
 export default function RegisterImportDetailPage({ params }: { params: Promise<{ importId: string }> }) {
   const { importId: importIdParam } = use(params);
@@ -21,7 +22,7 @@ export default function RegisterImportDetailPage({ params }: { params: Promise<{
     try {
       setItem(await getRegisterImport(importId));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load import detail.");
+      setError(err instanceof Error ? err.message : t("importDetailLoadFailed"));
     }
   }
 
@@ -35,9 +36,9 @@ export default function RegisterImportDetailPage({ params }: { params: Promise<{
     try {
       const result = await reprocessRegisterImport(importId);
       setItem(result);
-      setMessage("Register reprocessed from the saved Excel file.");
+      setMessage(t("reprocessed"));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Reprocess failed.");
+      setError(err instanceof Error ? err.message : t("reprocessFailed"));
     }
   }
 
@@ -45,43 +46,43 @@ export default function RegisterImportDetailPage({ params }: { params: Promise<{
     <AppShell>
       <Toolbar
         crumbs={[
-          { label: "Projects", href: "/" },
-          { label: item ? `Project ${item.project_id}` : "Project", href: item ? `/projects/${item.project_id}` : undefined },
-          { label: "Register Imports", href: item ? `/projects/${item.project_id}/register-imports` : undefined },
-          { label: item?.register_name ?? `Import ${importId}` },
+          { label: t("projects"), href: "/" },
+          { label: item ? `${t("project")} ${item.project_id}` : t("project"), href: item ? `/projects/${item.project_id}` : undefined },
+          { label: t("registerImport"), href: item ? `/projects/${item.project_id}/register-imports` : undefined },
+          { label: item?.register_name ?? `${t("import")} ${importId}` },
         ]}
         actions={
           <>
-            <button className="text-button" onClick={load} title="Refresh import detail">
+            <button className="text-button" onClick={load} title={t("refresh")}>
               <RefreshCw className="h-4 w-4" />
-              Refresh
+              {t("refresh")}
             </button>
             <button className="primary-button" onClick={handleReprocess} type="button">
               <RotateCcw className="h-4 w-4" />
-              Reprocess
+              {t("reprocess")}
             </button>
           </>
         }
       />
       <main className="grid min-h-[calc(100vh-93px)] grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)]">
         <aside className="border-r border-line bg-panel p-4">
-          <div className="text-xs uppercase text-slate-500">Register Import</div>
-          <h1 className="mt-1 text-lg font-semibold">{item?.register_name ?? "Loading"}</h1>
+          <div className="text-xs uppercase text-slate-500">{t("registerImport")}</div>
+          <h1 className="mt-1 text-lg font-semibold">{item?.register_name ?? t("loading")}</h1>
           <dl className="mt-4 space-y-2 text-sm">
             <div>
-              <dt className="text-xs text-slate-500">Version</dt>
+              <dt className="text-xs text-slate-500">{t("version")}</dt>
               <dd>{item?.register_version ?? "-"}</dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">Imported At</dt>
+              <dt className="text-xs text-slate-500">{t("importedAt")}</dt>
               <dd>{item ? formatDateTime(item.imported_at) : "-"}</dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">Imported By</dt>
+              <dt className="text-xs text-slate-500">{t("importedBy")}</dt>
               <dd>{item?.imported_by ?? "-"}</dd>
             </div>
             <div>
-              <dt className="text-xs text-slate-500">File</dt>
+              <dt className="text-xs text-slate-500">{t("file")}</dt>
               <dd className="break-words font-mono text-xs">{item?.file_name ?? "-"}</dd>
             </div>
             <div>
@@ -92,7 +93,7 @@ export default function RegisterImportDetailPage({ params }: { params: Promise<{
           {item ? (
             <Link className="primary-button mt-5 w-full justify-center" href={`/projects/${item.project_id}/drawings`}>
               <FileSpreadsheet className="h-4 w-4" />
-              Drawing Repository
+              {t("drawingRepository")}
             </Link>
           ) : null}
         </aside>
@@ -102,7 +103,7 @@ export default function RegisterImportDetailPage({ params }: { params: Promise<{
           {item ? (
             <div>
               <div className="border-b border-line px-4 py-3">
-                <h2 className="text-sm font-semibold">Processing Summary</h2>
+                <h2 className="text-sm font-semibold">{t("processingSummary")}</h2>
               </div>
               <div className="grid grid-cols-2 gap-3 p-4 md:grid-cols-4 xl:grid-cols-6">
                 {summaryItems(item).map(([label, value]) => (
@@ -114,29 +115,29 @@ export default function RegisterImportDetailPage({ params }: { params: Promise<{
               </div>
               <div className="grid gap-4 p-4 pt-0 lg:grid-cols-2">
                 <section className="rounded border border-line">
-                  <div className="border-b border-line px-3 py-2 text-sm font-semibold">Warnings</div>
+                  <div className="border-b border-line px-3 py-2 text-sm font-semibold">{t("warnings")}</div>
                   {item.summary.warnings.length > 0 ? (
                     item.summary.warnings.map((warning) => (
                       <div key={warning} className="border-b border-line px-3 py-2 text-sm text-amber-900">{warning}</div>
                     ))
                   ) : (
-                    <div className="px-3 py-6 text-sm text-slate-500">No warnings.</div>
+                    <div className="px-3 py-6 text-sm text-slate-500">{t("noWarnings")}</div>
                   )}
                 </section>
                 <section className="rounded border border-line">
-                  <div className="border-b border-line px-3 py-2 text-sm font-semibold">Errors</div>
+                  <div className="border-b border-line px-3 py-2 text-sm font-semibold">{t("errors")}</div>
                   {item.summary.errors.length > 0 ? (
                     item.summary.errors.map((errorItem) => (
                       <div key={errorItem} className="border-b border-line px-3 py-2 text-sm text-rose-900">{errorItem}</div>
                     ))
                   ) : (
-                    <div className="px-3 py-6 text-sm text-slate-500">No errors.</div>
+                    <div className="px-3 py-6 text-sm text-slate-500">{t("noErrors")}</div>
                   )}
                 </section>
               </div>
             </div>
           ) : (
-            <div className="p-8 text-sm text-slate-500">Loading import detail.</div>
+            <div className="p-8 text-sm text-slate-500">{t("loadingImportDetail")}</div>
           )}
         </section>
       </main>
@@ -146,15 +147,15 @@ export default function RegisterImportDetailPage({ params }: { params: Promise<{
 
 function summaryItems(item: RegisterImportResult): [string, number][] {
   return [
-    ["Rows", item.summary.total_rows],
-    ["Drawings Created", item.summary.drawings_created],
-    ["Drawings Updated", item.summary.drawings_updated],
-    ["Issues Created", item.summary.issues_created],
-    ["Duplicate Issues", item.summary.issues_skipped_as_duplicates],
-    ["Packages Created", item.summary.packages_created],
-    ["Snapshots", item.summary.package_snapshots_created],
-    ["Files Matched", item.summary.files_matched],
-    ["Files Unmatched", item.summary.files_unmatched],
+    [t("rows"), item.summary.total_rows],
+    [t("drawingsCreated"), item.summary.drawings_created],
+    [t("drawingsUpdated"), item.summary.drawings_updated],
+    [t("issuesCreated"), item.summary.issues_created],
+    [t("duplicateIssues"), item.summary.issues_skipped_as_duplicates],
+    [t("packagesCreated"), item.summary.packages_created],
+    [t("snapshots"), item.summary.package_snapshots_created],
+    [t("filesMatched"), item.summary.files_matched],
+    [t("filesUnmatched"), item.summary.files_unmatched],
   ];
 }
 
