@@ -11,19 +11,25 @@ import { Toolbar } from "@/components/Toolbar";
 import {
   addRevision,
   bindDrawingToPackage,
+  getCurrentPackages,
   getDrawing,
+  getIssueHistory,
+  getPackageHistory,
   listPackageDrawings,
   listPackages,
   removeDrawingFromPackage,
   updateDrawing,
 } from "@/services/api";
-import type { DrawingDetail, Package } from "@/types/domain";
+import type { DrawingDetail, DrawingRevision, Package, PackageSnapshot } from "@/types/domain";
 
 export default function DrawingDetailPage({ params }: { params: Promise<{ drawingId: string }> }) {
   const { drawingId: drawingIdParam } = use(params);
   const drawingId = Number(drawingIdParam);
   const [drawing, setDrawing] = useState<DrawingDetail | null>(null);
   const [packages, setPackages] = useState<Package[]>([]);
+  const [currentPackages, setCurrentPackages] = useState<Package[]>([]);
+  const [issueHistory, setIssueHistory] = useState<DrawingRevision[]>([]);
+  const [packageHistory, setPackageHistory] = useState<PackageSnapshot[]>([]);
   const [boundPackageIds, setBoundPackageIds] = useState<Set<number>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -33,8 +39,16 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
     try {
       const drawingData = await getDrawing(drawingId);
       setDrawing(drawingData);
-      const packageData = await listPackages(drawingData.project_id);
+      const [packageData, issueData, currentPackageData, packageSnapshotData] = await Promise.all([
+        listPackages(drawingData.project_id),
+        getIssueHistory(drawingId),
+        getCurrentPackages(drawingId),
+        getPackageHistory(drawingId),
+      ]);
       setPackages(packageData);
+      setIssueHistory(issueData);
+      setCurrentPackages(currentPackageData);
+      setPackageHistory(packageSnapshotData);
       const packageDrawings = await Promise.all(
         packageData.map(async (pkg) => ({
           packageId: pkg.id,
@@ -211,6 +225,79 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
                     {packages.length === 0 ? <div className="text-sm text-slate-500">No packages in this project.</div> : null}
                   </div>
                 </section>
+                <section className="rounded border border-line bg-panel p-4 xl:col-span-2">
+                  <h2 className="text-sm font-semibold">Issue Timeline from Excel Register</h2>
+                  <div className="mt-3 overflow-auto border border-line bg-white">
+                    <table className="w-full table-fixed text-left text-sm">
+                      <thead className="bg-slate-100 text-xs uppercase text-slate-600">
+                        <tr>
+                          <th className="w-20 px-3 py-2">Order</th>
+                          <th className="w-24 px-3 py-2">Issue</th>
+                          <th className="w-32 px-3 py-2">Date</th>
+                          <th className="w-28 px-3 py-2">Purpose</th>
+                          <th className="px-3 py-2">Summary</th>
+                          <th className="w-28 px-3 py-2">Current</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {issueHistory.map((issue) => (
+                          <tr key={issue.id} className="border-b border-line">
+                            <td className="px-3 py-2 font-mono">{issue.issue_order ?? "-"}</td>
+                            <td className="px-3 py-2 font-mono font-semibold">{issue.issue_revision ?? issue.revision_no}</td>
+                            <td className="px-3 py-2">{issue.issue_date ?? "-"}</td>
+                            <td className="px-3 py-2">
+                              <PurposeBadge purpose={issue.issue_purpose} />
+                            </td>
+                            <td className="truncate px-3 py-2">{issue.title_block_summary ?? issue.change_note ?? "-"}</td>
+                            <td className="px-3 py-2">{issue.is_current ? "Current" : "-"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    {issueHistory.length === 0 ? <div className="p-4 text-sm text-slate-500">No Excel issue history parsed for this drawing.</div> : null}
+                  </div>
+                </section>
+                <section className="rounded border border-line bg-panel p-4">
+                  <h2 className="text-sm font-semibold">Current Package Ownership</h2>
+                  <p className="mt-1 text-xs text-slate-500">Current tags derived from the latest processed register import.</p>
+                  <div className="mt-3 space-y-2">
+                    {currentPackages.map((pkg) => (
+                      <Link key={pkg.id} className="flex items-center justify-between rounded border border-line bg-white px-3 py-2 text-sm hover:bg-slate-50" href={`/packages/${pkg.id}`}>
+                        <span className="font-mono font-semibold">{pkg.code}</span>
+                        <span className="truncate text-slate-600">{pkg.name}</span>
+                      </Link>
+                    ))}
+                    {currentPackages.length === 0 ? <div className="text-sm text-slate-500">No current package ownership.</div> : null}
+                  </div>
+                </section>
+                <section className="rounded border border-line bg-panel p-4">
+                  <h2 className="text-sm font-semibold">Package Snapshot History</h2>
+                  <div className="mt-3 max-h-72 overflow-auto border border-line bg-white">
+                    <table className="w-full table-fixed text-left text-sm">
+                      <thead className="bg-slate-100 text-xs uppercase text-slate-600">
+                        <tr>
+                          <th className="w-40 px-3 py-2">Imported At</th>
+                          <th className="w-24 px-3 py-2">Import</th>
+                          <th className="px-3 py-2">Packages</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {packageHistory.map((snapshot) => (
+                          <tr key={snapshot.id} className="border-b border-line">
+                            <td className="px-3 py-2">{formatDateTime(snapshot.imported_at)}</td>
+                            <td className="px-3 py-2">
+                              <Link className="font-mono hover:underline" href={`/register-imports/${snapshot.register_import_id}`}>
+                                #{snapshot.register_import_id}
+                              </Link>
+                            </td>
+                            <td className="truncate px-3 py-2">{snapshot.packages_raw ?? "-"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    {packageHistory.length === 0 ? <div className="p-4 text-sm text-slate-500">No package snapshots yet.</div> : null}
+                  </div>
+                </section>
               </div>
               <div className="px-4 pb-4">
                 <table className="w-full table-fixed text-left text-sm">
@@ -243,4 +330,18 @@ export default function DrawingDetailPage({ params }: { params: Promise<{ drawin
       </main>
     </AppShell>
   );
+}
+
+function PurposeBadge({ purpose }: { purpose: string | null }) {
+  const normalized = (purpose ?? "-").toUpperCase();
+  const className = normalized === "IFC"
+    ? "bg-emerald-100 text-emerald-800"
+    : normalized === "IFB"
+      ? "bg-sky-100 text-sky-800"
+      : "bg-slate-100 text-slate-700";
+  return <span className={`status-pill ${className}`}>{normalized}</span>;
+}
+
+function formatDateTime(value: string): string {
+  return new Date(value).toLocaleString();
 }

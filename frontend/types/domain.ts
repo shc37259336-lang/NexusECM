@@ -17,7 +17,11 @@ export interface DrawingRevision {
   file_name: string;
   file_path: string;
   file_hash: string;
+  issue_revision: string | null;
   issue_date: string | null;
+  issue_purpose: string | null;
+  issue_order: number | null;
+  title_block_summary: string | null;
   change_note: string | null;
   is_current: boolean;
   is_void: boolean;
@@ -81,4 +85,49 @@ export interface PackageDrawing {
 
 export interface SearchDrawing extends PackageDrawing {
   project: Project;
+}
+
+export interface RegisterImportSummary {
+  total_rows: number;
+  drawings_created: number;
+  drawings_updated: number;
+  issues_created: number;
+  issues_skipped_as_duplicates: number;
+  packages_created: number;
+  package_snapshots_created: number;
+  files_matched: number;
+  files_unmatched: number;
+  warnings: string[];
+  errors: string[];
+  drawings_processed?: number | null;
+  issues_parsed?: number | null;
+}
+
+export interface RegisterImport {
+  id: number;
+  project_id: number;
+  register_name: string;
+  register_version: string | null;
+  imported_at: string;
+  imported_by: string | null;
+  file_name: string;
+  file_path: string;
+  file_hash: string;
+  remark: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RegisterImportResult extends RegisterImport {
+  summary: RegisterImportSummary;
+}
+
+export interface PackageSnapshot {
+  id: number;
+  drawing_id: number;
+  register_import_id: number;
+  packages_raw: string | null;
+  imported_at: string;
+  created_at: string;
+  updated_at: string;
 }

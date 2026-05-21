@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.session import Base
@@ -20,5 +20,16 @@ class DrawingRegisterImport(TimestampMixin, Base):
     file_path: Mapped[str] = mapped_column(String(1024), nullable=False)
     file_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     remark: Mapped[str | None] = mapped_column(Text)
+    total_rows: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    drawings_created: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    drawings_updated: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    issues_created: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    issues_skipped_as_duplicates: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    packages_created: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    package_snapshots_created: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    files_matched: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    files_unmatched: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    warnings_json: Mapped[str | None] = mapped_column(Text)
+    errors_json: Mapped[str | None] = mapped_column(Text)
 
     project: Mapped["Project"] = relationship("Project", back_populates="register_imports")

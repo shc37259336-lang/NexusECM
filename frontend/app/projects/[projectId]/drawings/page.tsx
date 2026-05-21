@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FileUp, RefreshCw } from "lucide-react";
+import { FileSpreadsheet, FileUp, RefreshCw } from "lucide-react";
 import { use, useEffect, useMemo, useState } from "react";
 
 import { AppShell } from "@/components/AppShell";
@@ -68,6 +68,10 @@ export default function DrawingRepositoryPage({ params }: { params: Promise<{ pr
               <RefreshCw className="h-4 w-4" />
               Refresh
             </button>
+            <Link className="text-button" href={`/projects/${projectId}/register-imports`}>
+              <FileSpreadsheet className="h-4 w-4" />
+              Register
+            </Link>
             <Link className="primary-button" href={`/projects/${projectId}/upload`}>
               <FileUp className="h-4 w-4" />
               Upload

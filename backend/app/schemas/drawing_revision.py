@@ -13,7 +13,11 @@ class DrawingRevisionRead(BaseModel):
     file_name: str
     file_path: str
     file_hash: str
+    issue_revision: str | None
     issue_date: date | None
+    issue_purpose: str | None
+    issue_order: int | None
+    title_block_summary: str | None
     change_note: str | None
     is_current: bool
     is_void: bool

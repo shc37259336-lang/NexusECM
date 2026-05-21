@@ -4,9 +4,12 @@ import type {
   DrawingDetail,
   DrawingPackage,
   DrawingRevision,
+  PackageSnapshot,
   Package,
   PackageDrawing,
   Project,
+  RegisterImport,
+  RegisterImportResult,
   SearchDrawing,
 } from "@/types/domain";
 
@@ -96,6 +99,30 @@ export function searchDrawings(drawingNo: string): Promise<SearchDrawing[]> {
   return request<SearchDrawing[]>(`/search/drawings?drawing_no=${encodeURIComponent(drawingNo)}`, { cache: "no-store" });
 }
 
+export function registerTemplateUrl(): string {
+  return `${API_ROOT}/register-imports/template`;
+}
+
+export function uploadRegisterImport(projectId: number, formData: FormData): Promise<RegisterImportResult> {
+  removeEmptyFields(formData);
+  return request<RegisterImportResult>(`/projects/${projectId}/register-imports`, {
+    method: "POST",
+    body: formData,
+  });
+}
+
+export function listRegisterImports(projectId: number): Promise<RegisterImport[]> {
+  return request<RegisterImport[]>(`/projects/${projectId}/register-imports`, { cache: "no-store" });
+}
+
+export function getRegisterImport(importId: number): Promise<RegisterImportResult> {
+  return request<RegisterImportResult>(`/register-imports/${importId}`, { cache: "no-store" });
+}
+
+export function reprocessRegisterImport(importId: number): Promise<RegisterImportResult> {
+  return request<RegisterImportResult>(`/register-imports/${importId}/process`, { method: "POST" });
+}
+
 export function listDrawings(projectId: number): Promise<Drawing[]> {
   return request<Drawing[]>(`/projects/${projectId}/drawings`, { cache: "no-store" });
 }
@@ -129,6 +156,18 @@ export function addRevision(drawingId: number, formData: FormData): Promise<Draw
 
 export function listRevisions(drawingId: number): Promise<DrawingRevision[]> {
   return request<DrawingRevision[]>(`/drawings/${drawingId}/revisions`, { cache: "no-store" });
+}
+
+export function getIssueHistory(drawingId: number): Promise<DrawingRevision[]> {
+  return request<DrawingRevision[]>(`/drawings/${drawingId}/issue-history`, { cache: "no-store" });
+}
+
+export function getPackageHistory(drawingId: number): Promise<PackageSnapshot[]> {
+  return request<PackageSnapshot[]>(`/drawings/${drawingId}/package-history`, { cache: "no-store" });
+}
+
+export function getCurrentPackages(drawingId: number): Promise<Package[]> {
+  return request<Package[]>(`/drawings/${drawingId}/current-packages`, { cache: "no-store" });
 }
 
 export function voidRevision(revisionId: number, payload: { reason?: string; void_by?: string }): Promise<DrawingRevision> {

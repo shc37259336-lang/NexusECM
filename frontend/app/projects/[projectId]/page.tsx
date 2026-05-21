@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FileUp, PackagePlus, Table2 } from "lucide-react";
+import { FileSpreadsheet, FileUp, PackagePlus, Table2 } from "lucide-react";
 import { FormEvent, use, useEffect, useState } from "react";
 
 import { AppShell } from "@/components/AppShell";
@@ -63,6 +63,10 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ projec
               <Table2 className="h-4 w-4" />
               Repository
             </Link>
+            <Link className="text-button" href={`/projects/${projectId}/register-imports`}>
+              <FileSpreadsheet className="h-4 w-4" />
+              Register
+            </Link>
             <Link className="primary-button" href={`/projects/${projectId}/upload`}>
               <FileUp className="h-4 w-4" />
               Upload
@@ -122,6 +126,9 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ projec
             </Link>
             <Link className="text-button w-full justify-center" href={`/projects/${projectId}/upload`}>
               Upload Drawing
+            </Link>
+            <Link className="text-button w-full justify-center" href={`/projects/${projectId}/register-imports`}>
+              Register Import
             </Link>
           </div>
           <div className="mt-6 border-t border-line pt-4">
