@@ -131,3 +131,98 @@ export interface PackageSnapshot {
   created_at: string;
   updated_at: string;
 }
+
+export type FileMatchStatus = "MATCHED" | "UNMATCHED" | "DUPLICATE_HASH" | "AMBIGUOUS" | "IGNORED";
+
+export interface DrawingFileInventory {
+  id: number;
+  project_id: number;
+  scan_batch_id: number;
+  file_name: string;
+  file_path: string;
+  file_ext: string;
+  file_size: number;
+  file_hash: string;
+  detected_drawing_no: string | null;
+  matched_drawing_id: number | null;
+  matched_revision_id: number | null;
+  match_status: FileMatchStatus;
+}
+
+export interface FileScanBatch {
+  id: number;
+  project_id: number;
+  scan_name: string;
+  scanned_at: string;
+  scanned_by: string | null;
+  root_path: string;
+  file_count: number;
+  matched_count: number;
+  unmatched_count: number;
+  duplicate_hash_count: number;
+  remark: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FileScanBatchDetail extends FileScanBatch {
+  inventory: DrawingFileInventory[];
+}
+
+export interface ValidationFileDetail {
+  file_name: string;
+  file_path: string;
+  file_hash: string;
+  match_status: FileMatchStatus;
+  detected_drawing_no: string | null;
+}
+
+export interface RegisterVsFilesRow {
+  drawing_no: string;
+  latest_revision: string | null;
+  expected_file_name: string | null;
+  match_status: string;
+  matched_file_name: string | null;
+  matched_file_path: string | null;
+  warning: string | null;
+}
+
+export interface RegisterVsFilesReport {
+  registered_drawings_total: number;
+  matched_files: number;
+  missing_files: number;
+  unregistered_files: number;
+  duplicate_files: number;
+  ambiguous_files: number;
+  rows: RegisterVsFilesRow[];
+  unregistered_file_details: ValidationFileDetail[];
+  duplicate_file_details: ValidationFileDetail[];
+  ambiguous_file_details: ValidationFileDetail[];
+}
+
+export interface PackageCurrentDrawingSetRow {
+  drawing_id: number;
+  drawing_no: string;
+  drawing_title: string;
+  latest_revision: string | null;
+  issue_date: string | null;
+  issue_purpose: string | null;
+  matched_file_status: string;
+  file_path: string | null;
+}
+
+export interface PackageCurrentDrawingSet {
+  package: Package;
+  drawings: PackageCurrentDrawingSetRow[];
+}
+
+export interface RegisterImportDiff {
+  from_import_id: number;
+  to_import_id: number;
+  new_drawings: string[];
+  removed_drawings: string[];
+  title_changes: Array<{ drawing_no: string; from_title: string; to_title: string }>;
+  latest_revision_changes: Array<{ drawing_no: string; from_revision: string | null; to_revision: string | null }>;
+  package_ownership_changes: Array<{ drawing_no: string; from_packages: string | null; to_packages: string | null }>;
+  issue_history_additions: Array<{ drawing_no: string; issue_revision: string; issue_date: string | null; issue_purpose: string | null }>;
+}

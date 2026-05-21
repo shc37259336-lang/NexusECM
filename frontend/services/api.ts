@@ -1,5 +1,7 @@
 import type {
   Drawing,
+  FileScanBatch,
+  FileScanBatchDetail,
   DrawingCreateResponse,
   DrawingDetail,
   DrawingPackage,
@@ -8,8 +10,11 @@ import type {
   Package,
   PackageDrawing,
   Project,
+  PackageCurrentDrawingSet,
   RegisterImport,
+  RegisterImportDiff,
   RegisterImportResult,
+  RegisterVsFilesReport,
   SearchDrawing,
 } from "@/types/domain";
 
@@ -121,6 +126,33 @@ export function getRegisterImport(importId: number): Promise<RegisterImportResul
 
 export function reprocessRegisterImport(importId: number): Promise<RegisterImportResult> {
   return request<RegisterImportResult>(`/register-imports/${importId}/process`, { method: "POST" });
+}
+
+export function createFileScan(projectId: number, payload: { scan_name: string; root_path: string; scanned_by?: string; remark?: string }): Promise<FileScanBatchDetail> {
+  return request<FileScanBatchDetail>(`/projects/${projectId}/file-scans`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function listFileScans(projectId: number): Promise<FileScanBatch[]> {
+  return request<FileScanBatch[]>(`/projects/${projectId}/file-scans`, { cache: "no-store" });
+}
+
+export function getFileScan(scanId: number): Promise<FileScanBatchDetail> {
+  return request<FileScanBatchDetail>(`/file-scans/${scanId}`, { cache: "no-store" });
+}
+
+export function getRegisterVsFilesReport(projectId: number): Promise<RegisterVsFilesReport> {
+  return request<RegisterVsFilesReport>(`/projects/${projectId}/validation/register-vs-files`, { cache: "no-store" });
+}
+
+export function getPackageCurrentDrawingSet(projectId: number, packageId: number): Promise<PackageCurrentDrawingSet> {
+  return request<PackageCurrentDrawingSet>(`/projects/${projectId}/packages/${packageId}/current-drawing-set`, { cache: "no-store" });
+}
+
+export function getRegisterImportDiff(projectId: number, fromImportId: number, toImportId: number): Promise<RegisterImportDiff> {
+  return request<RegisterImportDiff>(`/projects/${projectId}/register-imports/diff?from_import_id=${fromImportId}&to_import_id=${toImportId}`, { cache: "no-store" });
 }
 
 export function listDrawings(projectId: number): Promise<Drawing[]> {

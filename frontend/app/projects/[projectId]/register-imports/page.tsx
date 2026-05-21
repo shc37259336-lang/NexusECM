@@ -77,6 +77,7 @@ export default function RegisterImportsPage({ params }: { params: Promise<{ proj
               <Download className="h-4 w-4" />
               Template
             </a>
+            <Link className="text-button" href={`/projects/${projectId}/register-imports/diff`}>Diff</Link>
           </>
         }
       />

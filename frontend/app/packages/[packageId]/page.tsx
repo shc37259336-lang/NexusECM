@@ -7,14 +7,15 @@ import { use, useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Toolbar } from "@/components/Toolbar";
-import { getPackage, listPackageDrawings } from "@/services/api";
-import type { Package, PackageDrawing } from "@/types/domain";
+import { getPackage, getPackageCurrentDrawingSet, listPackageDrawings } from "@/services/api";
+import type { Package, PackageCurrentDrawingSetRow, PackageDrawing } from "@/types/domain";
 
 export default function PackageViewPage({ params }: { params: Promise<{ packageId: string }> }) {
   const { packageId: packageIdParam } = use(params);
   const packageId = Number(packageIdParam);
   const [pkg, setPkg] = useState<Package | null>(null);
   const [drawings, setDrawings] = useState<PackageDrawing[]>([]);
+  const [currentSet, setCurrentSet] = useState<PackageCurrentDrawingSetRow[]>([]);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -27,8 +28,10 @@ export default function PackageViewPage({ params }: { params: Promise<{ packageI
         getPackage(packageId),
         listPackageDrawings(packageId),
       ]);
+      const setData = await getPackageCurrentDrawingSet(packageData.project_id, packageId);
       setPkg(packageData);
       setDrawings(drawingData);
+      setCurrentSet(setData.drawings);
       setSelectedId((current) => current ?? drawingData[0]?.id ?? null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load package.");
@@ -123,6 +126,33 @@ export default function PackageViewPage({ params }: { params: Promise<{ packageI
             </tbody>
           </table>
           {filtered.length === 0 ? <div className="p-8 text-sm text-slate-500">No drawings in this package view.</div> : null}
+          <div className="border-t border-line px-4 py-3">
+            <h2 className="text-sm font-semibold">Current Drawing Set Validation</h2>
+          </div>
+          <table className="w-full table-fixed text-left text-sm">
+            <thead className="bg-slate-100 text-xs uppercase text-slate-600">
+              <tr>
+                <th className="w-36 px-3 py-2">Drawing No</th>
+                <th className="px-3 py-2">Title</th>
+                <th className="w-24 px-3 py-2">Latest</th>
+                <th className="w-28 px-3 py-2">Purpose</th>
+                <th className="w-36 px-3 py-2">File Status</th>
+                <th className="px-3 py-2">File Path</th>
+              </tr>
+            </thead>
+            <tbody>
+              {currentSet.map((row) => (
+                <tr key={row.drawing_id} className="border-b border-line">
+                  <td className="px-3 py-2 font-mono font-semibold">{row.drawing_no}</td>
+                  <td className="truncate px-3 py-2">{row.drawing_title}</td>
+                  <td className="px-3 py-2 font-mono">{row.latest_revision ?? "-"}</td>
+                  <td className="px-3 py-2">{row.issue_purpose ?? "-"}</td>
+                  <td className="px-3 py-2"><MatchBadge status={row.matched_file_status} /></td>
+                  <td className="truncate px-3 py-2 text-xs text-slate-600">{row.file_path ?? "-"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
         <aside className="border-l border-line bg-white p-4">
           {selected ? (
@@ -159,4 +189,9 @@ export default function PackageViewPage({ params }: { params: Promise<{ packageI
       </main>
     </AppShell>
   );
+}
+
+function MatchBadge({ status }: { status: string }) {
+  const color = status === "MATCHED" ? "bg-emerald-100 text-emerald-800" : status === "MISSING" || status === "UNMATCHED" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800";
+  return <span className={`status-pill ${color}`}>{status}</span>;
 }

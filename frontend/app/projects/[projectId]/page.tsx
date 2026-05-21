@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FileSpreadsheet, FileUp, PackagePlus, Table2 } from "lucide-react";
+import { FileSearch, FileSpreadsheet, FileUp, PackagePlus, ShieldCheck, Table2 } from "lucide-react";
 import { FormEvent, use, useEffect, useState } from "react";
 
 import { AppShell } from "@/components/AppShell";
@@ -67,6 +67,10 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ projec
               <FileSpreadsheet className="h-4 w-4" />
               Register
             </Link>
+            <Link className="text-button" href={`/projects/${projectId}/file-inventory`}>
+              <FileSearch className="h-4 w-4" />
+              Files
+            </Link>
             <Link className="primary-button" href={`/projects/${projectId}/upload`}>
               <FileUp className="h-4 w-4" />
               Upload
@@ -129,6 +133,13 @@ export default function ProjectDetailPage({ params }: { params: Promise<{ projec
             </Link>
             <Link className="text-button w-full justify-center" href={`/projects/${projectId}/register-imports`}>
               Register Import
+            </Link>
+            <Link className="text-button w-full justify-center" href={`/projects/${projectId}/file-inventory`}>
+              File Inventory
+            </Link>
+            <Link className="text-button w-full justify-center" href={`/projects/${projectId}/validation`}>
+              <ShieldCheck className="h-4 w-4" />
+              Validation
             </Link>
           </div>
           <div className="mt-6 border-t border-line pt-4">

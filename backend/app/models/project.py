@@ -22,3 +22,6 @@ class Project(TimestampMixin, Base):
     register_imports: Mapped[list["DrawingRegisterImport"]] = relationship(
         "DrawingRegisterImport", back_populates="project", cascade="all, delete-orphan"
     )
+    file_scan_batches: Mapped[list["FileScanBatch"]] = relationship(
+        "FileScanBatch", back_populates="project", cascade="all, delete-orphan"
+    )
